@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<link rel="stylesheet" href="common.css"><title>DevXDie Settings</title></head><body>
+<div class="drag"></div><div class="wrap"><h1>Settings</h1><p class="sub">Model runs through your local Claude Code.</p>
+<label class="s">Model<select id="model"><option value="default">Claude Code default</option><option value="sonnet">Sonnet</option><option value="opus">Opus</option><option value="haiku">Haiku (fastest)</option></select></label>
+<label class="s">Speed<select id="speed"><option value="fastest">Fastest (low effort)</option><option value="balanced">Balanced</option><option value="careful">Careful (high effort)</option></select></label>
+<label class="s">Act while I'm still speaking<input type="checkbox" id="actWhileSpeaking"></label>
+<label class="s">Cursor speed<select id="cursorSpeed"><option value="instant">Instant</option><option value="fast">Fast</option><option value="smooth">Smooth (visible)</option></select></label>
+<label class="s">Listen automatically<input type="checkbox" id="autoListen"></label>
+<label class="s">Speak replies aloud<input type="checkbox" id="speakReplies"></label>
+<label class="s">Annotation colour<input type="color" id="overlayColor"></label>
+<label class="s">Pause before voice is sent (s)<input type="number" id="silenceSec" min="0.4" max="5" step="0.1" style="width:72px"></label>
+<label class="s">Names &amp; words I use<input type="text" id="vocabulary" placeholder="Priya, Alex, Acme Corp" style="width:180px"></label>
+<label class="s">Higher accuracy (sends audio to Apple)<input type="checkbox" id="voiceServer"></label>
+<label class="s">Ask before sending, deleting, buying<input type="checkbox" id="askBeforeSensitive"></label>
+<label class="s">Approval timeout (s)<input type="number" id="approvalTimeoutSec" min="5" max="300" style="width:72px"></label>
+</div><script src="settings.js"></script></body></html>

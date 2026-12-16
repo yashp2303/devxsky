@@ -1,0 +1,15 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b0b0d;color:#f2f2f4;font:14px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+.drag{-webkit-app-region:drag;height:38px}
+.wrap{padding:6px 28px 28px}
+h1{font:600 24px -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.3px;margin-bottom:6px}
+p.sub{color:#9a9ba3;line-height:1.45;margin-bottom:22px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:#151619;border:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+.row .ic{width:34px;height:34px;border-radius:10px;background:#222327;display:grid;place-items:center;font-size:17px}
+.row .tx{flex:1}.row .tx b{display:block;font-weight:600;margin-bottom:2px}.row .tx span{color:#8d8f97;font-size:12.5px}
+.dot{width:9px;height:9px;border-radius:50%;background:#55565c}.dot.ok{background:#3ddc97}.dot.bad{background:#ff6b78}
+button{font:600 13px -apple-system,sans-serif;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;background:#f2f2f4;color:#111}
+button.ghost{background:rgba(255,255,255,.1);color:#f2f2f4}button:disabled{opacity:.35;cursor:default}
+label.s{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#cfd0d5}
+select,input[type=number]{background:#1a1b1f;color:#f2f2f4;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 8px;font:inherit}
+input[type=color]{width:38px;height:26px;border:0;background:none}

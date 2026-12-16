@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<style>*{margin:0}html,body{height:100%;background:transparent;overflow:hidden}
+#b{position:absolute;inset:4px;border-radius:50%;border:0;background:rgba(118,118,122,.92);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+#b:hover{background:rgba(140,140,146,.95)}#b:active{transform:scale(.93)}
+.pause{display:flex;gap:3px}.pause i{width:4px;height:12px;border-radius:1.5px;background:#1c1c1f}
+.play{width:0;height:0;border-left:11px solid #1c1c1f;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px;display:none}
+body.paused .pause{display:none}body.paused .play{display:block}</style></head>
+<body><button id="b" title="Pause / resume"><div class="pause"><i></i><i></i></div><div class="play"></div></button><script src="pause.js"></script></body></html>

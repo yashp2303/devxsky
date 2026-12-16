@@ -1,0 +1,4 @@
+# Computer-use behaviour
+VERIFIED: click, type, scroll, navigate across apps; no pinch-zoom; adjustable mouse speed (future); parallel streaming replaces screenshot-act-verify loop (VB). UNKNOWN: batching/parallel action semantics, AX usage.
+**Reference-repo evidence** (source-level, see `repos/`): all six use `CGEvent` for pixel input; only DiveSky (AX actions first) and Spacedive (AX/OCR element lists) use the accessibility tree meaningfully; OpenDive uses a one-tool line-DSL on a 0–1000 grid; icodehq guards each action against window-identity drift.
+**DevXDie:** one `ActionExecutor` choke point; coordinates in screenshot-pixel space converted to points in one place (`ComputerController`, bug found+fixed by test); per-action verify = settle + fresh screenshot + "did not visibly change" signal; AX tree for grounding and for the safety label under the cursor. Sequential only — parallel/batched actions NOT implemented.

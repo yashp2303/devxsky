@@ -1,0 +1,15 @@
+node_modules
+dist
+.env
+*.png
+*.wav
+.build
+sessions/
+release/
+
+# app icon is source, not a screen capture
+!apps/desktop/assets/icon.png
+# test artefacts that may contain screen content
+docs/testing/*.png
+*.jpg
+*.aiff

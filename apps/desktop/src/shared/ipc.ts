@@ -1,0 +1,45 @@
+import { z } from 'zod';
+/** Every renderer→main message is validated against these schemas. */
+export const Schemas = {
+  submit: z.object({ text: z.string().min(1).max(4000) }).strict(),
+  approve: z.object({ id: z.string().uuid(), approved: z.boolean() }).strict(),
+  permKind: z.object({ kind: z.enum(['screen', 'accessibility', 'microphone', 'speech']) }).strict(),
+  openPane: z.object({ pane: z.enum(['speech', 'microphone']) }).strict(),
+  settingsSet: z.object({
+    model: z.enum(['default', 'sonnet', 'opus', 'haiku']).optional(),
+    speed: z.enum(['fastest', 'balanced', 'careful']).optional(),
+    speakReplies: z.boolean().optional(),
+    autoListen: z.boolean().optional(),
+    overlayColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    approvalTimeoutSec: z.number().int().min(5).max(300).optional(),
+    askBeforeSensitive: z.boolean().optional(),
+    vocabulary: z.string().max(2000).optional(),
+    voiceServer: z.boolean().optional(),
+    silenceSec: z.number().min(0.4).max(5).optional(),
+    actWhileSpeaking: z.boolean().optional(),
+    cursorSpeed: z.enum(['instant', 'fast', 'smooth']).optional(),
+  }).strict(),
+};
+export type Settings = {
+  model: 'default' | 'sonnet' | 'opus' | 'haiku'; speed: 'fastest' | 'balanced' | 'careful';
+  speakReplies: boolean; autoListen: boolean; overlayColor: string; approvalTimeoutSec: number; askBeforeSensitive: boolean; vocabulary: string; voiceServer: boolean; silenceSec: number; onboarded: boolean; actWhileSpeaking: boolean; cursorSpeed: 'instant' | 'fast' | 'smooth';
+};
+export const DEFAULT_SETTINGS: Settings = { model: 'default', speed: 'fastest', speakReplies: false, autoListen: true, overlayColor: '#ffffff', approvalTimeoutSec: 30, askBeforeSensitive: false, vocabulary: '', voiceServer: false, silenceSec: 1.0, onboarded: false, actWhileSpeaking: true, cursorSpeed: 'fast' };
+export const EFFORT = { fastest: 'low', balanced: 'medium', careful: 'high' } as const;
+
+export type PermStatus = { screen: boolean; accessibility: boolean; microphone: string; speech: string; claude: string | null };
+
+export interface DevxApi {
+  submit(text: string): Promise<void>;
+  endSession(): Promise<void>;
+  togglePause(): Promise<void>;
+  toggleMute(): Promise<boolean>;
+  approve(id: string, approved: boolean): Promise<void>;
+  getSettings(): Promise<Settings>; setSettings(s: Partial<Settings>): Promise<Settings>;
+  getPermissions(): Promise<PermStatus>; requestPermission(kind: 'screen' | 'accessibility' | 'microphone' | 'speech'): Promise<PermStatus>;
+  finishOnboarding(): Promise<void>;
+  openPane(pane: 'speech' | 'microphone'): Promise<void>;
+  retryVoice(): Promise<void>;
+  setInputMode(on: boolean): Promise<void>;
+  onEvent(cb: (e: unknown) => void): () => void;
+}

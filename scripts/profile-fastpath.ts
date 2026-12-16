@@ -1,0 +1,15 @@
+import { createRuntime } from '../packages/mcp-server/src/runtime.ts';
+import { MockProvider } from '../packages/ai-providers/src/index.ts';
+const rt = await createRuntime({ nativeBin: new URL('../.build/devx-native', import.meta.url).pathname, provider: new MockProvider(async () => {}, async () => ({})), auditFile: null });
+await rt.ctl.screenshot();
+const t = async (label: string, f: () => Promise<unknown>) => { const a = performance.now(); await f(); console.log(label.padEnd(28), (performance.now() - a).toFixed(0), 'ms'); };
+await t('front()', () => rt.ctl.front());
+await t('permissions', () => rt.ctl.permissions());
+await t('clearYield+arm', async () => { await rt.ctl.clearYield(); await rt.ctl.arm(); });
+await t('native open_app (running)', () => rt.ctl.openApp('Calculator'));
+let tStart = 0, tDone = 0; const t0 = performance.now();
+rt.events.on(e => { if (e.t === 'action' && e.phase === 'start') tStart = performance.now() - t0; if (e.t === 'action' && e.phase === 'done') tDone = performance.now() - t0; });
+await rt.orch.submit('open calculator');
+console.log('submit→action start', tStart.toFixed(0), 'ms; →done', tDone.toFixed(0), 'ms; total', (performance.now() - t0).toFixed(0), rt.orch.state);
+const t1 = performance.now(); tStart = 0; await rt.orch.submit('press escape'); console.log('press escape: start', tStart ? (tStart - (t1 - t0)).toFixed(0) : '?', 'total', (performance.now() - t1).toFixed(0));
+await rt.shutdown(); process.exit(0);
