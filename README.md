@@ -2,7 +2,7 @@
 
 **A voice-and-text AI agent that controls your Mac.** Say **"Hey Yash"** (or press **Fn + Option**), say what you want ("open Gmail", "send Alex a good-morning message in Slack", "in Calculator work out 12 × 7"), and DevXSky does it on your real screen with your real mouse and keyboard, while you watch a small floating pill and a cursor marker.
 
-**[⬇ Download DevXSky for Mac (Apple silicon)](https://github.com/yashp2303/devxsky/releases/latest/download/DevXSky-1.0.0-arm64.dmg)** — open the `.dmg`, drag DevXSky to Applications, right-click → Open the first time. Needs [Claude Code](https://docs.claude.com/en/docs/claude-code) installed and logged in. [All releases](https://github.com/yashp2303/devxsky/releases)
+**[⬇ Download DevXSky for Mac (Apple silicon)](https://github.com/yashp2303/devxsky/releases/latest/download/DevXSky-1.0.0-arm64.dmg)** — open the `.dmg`, drag DevXSky to Applications, right-click → Open the first time. Or: `brew install --cask yashp2303/tap/devxsky`. Needs [Claude Code](https://docs.claude.com/en/docs/claude-code) installed and logged in. [All releases](https://github.com/yashp2303/devxsky/releases)
 
 The model behind it is your own **Claude Code** install, running headless. DevXSky gives it eyes (screenshots and the accessibility tree) and hands (mouse, keyboard, apps, URLs) through a local MCP tool server. Simple commands skip the model entirely and run in about 150 ms.
 
@@ -53,7 +53,15 @@ The model behind it is your own **Claude Code** install, running headless. DevXS
 
 ## Install and run
 
-**Easiest:** download the `.dmg` from [Releases](https://github.com/yashp2303/devxsky/releases/latest), drag **DevXSky** into Applications, right-click → **Open** once. If macOS says it is damaged: `xattr -dr com.apple.quarantine /Applications/DevXSky.app`.
+**With Homebrew (one command):**
+
+```bash
+brew install --cask yashp2303/tap/devxsky
+```
+
+Update later with `brew upgrade --cask devxsky`, remove with `brew uninstall --cask devxsky`.
+
+**Or** download the `.dmg` from [Releases](https://github.com/yashp2303/devxsky/releases/latest), drag **DevXSky** into Applications, right-click → **Open** once. If macOS says it is damaged: `xattr -dr com.apple.quarantine /Applications/DevXSky.app`.
 
 **From source:**
 
