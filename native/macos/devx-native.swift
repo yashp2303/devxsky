@@ -14,6 +14,43 @@ import UniformTypeIdentifiers
 import VideoToolbox
 import CoreMedia
 
+// ---- own the privacy permissions ----
+// macOS checks Accessibility and Screen Recording against the "responsible process": the app that started DevXDie
+// (Warp, Terminal, Orca, Electron…). That made permissions depend on which terminal launched it. Re-launch ourselves
+// with responsibility disclaimed (as devx-voice does), so the grant belongs to this signed helper and holds whatever
+// started it. stdin/stdout are inherited; signals are forwarded; the child exits if the wrapper dies.
+typealias DisclaimFn = @convention(c) (UnsafeMutablePointer<posix_spawnattr_t?>, Int32) -> Int32
+if ProcessInfo.processInfo.environment["DEVX_NATIVE_CHILD"] == nil, ProcessInfo.processInfo.environment["DEVX_NO_DISCLAIM"] == nil,
+   let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "responsibility_spawnattrs_setdisclaim") {
+    var attr: posix_spawnattr_t? = nil
+    posix_spawnattr_init(&attr)
+    _ = unsafeBitCast(sym, to: DisclaimFn.self)(&attr, 1)
+    setenv("DEVX_NATIVE_CHILD", String(getpid()), 1)
+    let exe = Bundle.main.executablePath ?? CommandLine.arguments[0]
+    var argv: [UnsafeMutablePointer<CChar>?] = CommandLine.arguments.map { strdup($0) } + [nil]
+    var child: pid_t = 0
+    if posix_spawn(&child, exe, nil, &attr, &argv, environ) == 0 {
+        var sources: [DispatchSourceSignal] = []
+        for sig in [SIGTERM, SIGINT, SIGHUP] {
+            signal(sig, SIG_IGN)
+            let s = DispatchSource.makeSignalSource(signal: sig, queue: .global())
+            s.setEventHandler { kill(child, sig) }; s.resume(); sources.append(s)
+        }
+        DispatchQueue.global().async {
+            var status: Int32 = 0
+            while waitpid(child, &status, 0) == -1 && errno == EINTR {}
+            exit((status & 0x7f) == 0 ? (status >> 8) & 0xff : 1)
+        }
+        dispatchMain()
+    }
+    // spawn failed: fall through and run in-process (permissions then follow the launching app, as before)
+}
+if let p = ProcessInfo.processInfo.environment["DEVX_NATIVE_CHILD"].flatMap({ pid_t($0) }) {
+    let t = DispatchSource.makeTimerSource(queue: .global()); t.schedule(deadline: .now() + 1, repeating: 1)
+    t.setEventHandler { if getppid() != p { exit(0) } }; t.resume()
+    _ = Unmanaged.passRetained(t as AnyObject)
+}
+
 setvbuf(stdout, nil, _IOLBF, 0)
 // Opt out of App Nap / timer coalescing: stop & takeover detection must stay at ~15 ms even when we are a background process.
 let napToken = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical, .idleSystemSleepDisabled], reason: "DevXDie safety watcher")

@@ -23,12 +23,18 @@ describe('UtteranceRouter (act while speaking)', () => {
   const mk = (enabled = true) => { const h = { dispatch: vi.fn(), update: vi.fn(), stop: vi.fn() }; return { h, r: new UtteranceRouter({ stableMs: 100, modelStableMs: 100, minWords: 3, isFast: t => matchFastPath(t) !== null, isStop: isStopCommand, enabled }, h) }; };
   const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
   it('dispatches a stable partial BEFORE the final; final adds nothing → no update', async () => {
+    // a Claude task: sent once the partial is stable; the final adds nothing new
+    const { h, r } = mk(); r.partial('write a short'); r.partial('write a short note about lunch'); await wait(150);
+    expect(h.dispatch).toHaveBeenCalledWith('write a short note about lunch', true); r.final('Write a short note about lunch.'); expect(h.update).not.toHaveBeenCalled();
+  });
+  it('an instant first step runs the moment "and" closes it; Claude gets the rest with what is done', async () => {
     const { h, r } = mk(); r.partial('open text'); r.partial('open textedit and write'); r.partial('open textedit and write hello'); await wait(150);
-    expect(h.dispatch).toHaveBeenCalledWith('open textedit and write hello', true); r.final('Open TextEdit and write hello.'); expect(h.update).not.toHaveBeenCalled();
+    expect(h.dispatch.mock.calls).toEqual([['open textedit', true]]);
+    r.final('Open TextEdit and write hello.'); expect(h.dispatch).toHaveBeenLastCalledWith('(Already done: open textedit.) write hello.', false); expect(h.update).not.toHaveBeenCalled();
   });
   it('final with more words → steering update', async () => {
-    const { h, r } = mk(); r.partial('open textedit and write hello'); await wait(150); r.final('open textedit and write hello world in bold');
-    expect(h.update).toHaveBeenCalledWith('open textedit and write hello world in bold', 'open textedit and write hello');
+    const { h, r } = mk(); r.partial('write a short note about lunch'); await wait(150); r.final('write a short note about lunch at noon in bold');
+    expect(h.update).toHaveBeenCalledWith('write a short note about lunch at noon in bold', 'write a short note about lunch');
   });
   it('instant command dispatches fast even with < minWords', async () => { const { h, r } = mk(); r.partial('scroll down'); await wait(110); expect(h.dispatch).toHaveBeenCalledWith('scroll down', true); });
   it('changing partials keep resetting the timer (no premature dispatch)', async () => {
@@ -36,7 +42,7 @@ describe('UtteranceRouter (act while speaking)', () => {
     expect(h.dispatch).not.toHaveBeenCalled();
   });
   it('"stop" in a partial fires immediately; the final is then ignored', () => { const { h, r } = mk(); r.partial('stop'); expect(h.stop).toHaveBeenCalledTimes(1); r.final('stop'); expect(h.dispatch).not.toHaveBeenCalled(); });
-  it('disabled → only finals dispatch', async () => { const { h, r } = mk(false); r.partial('open textedit and write hello'); await wait(150); expect(h.dispatch).not.toHaveBeenCalled(); r.final('open textedit and write hello'); expect(h.dispatch).toHaveBeenCalledWith('open textedit and write hello', false); });
+  it('disabled → only finals dispatch', async () => { const { h, r } = mk(false); r.partial('open textedit and write hello'); await wait(150); expect(h.dispatch).not.toHaveBeenCalled(); r.final('open textedit and write hello'); expect(h.dispatch.mock.calls).toEqual([['open textedit', false], ['(Already done: open textedit.) write hello', false]]); });
 });
 describe('fast path does not hijack creative requests', () => {
   it('"write ..." goes to the model', () => { expect(matchFastPath('write hello')).toBeNull(); expect(matchFastPath('write a poem about the sea')).toBeNull(); });
@@ -81,9 +87,15 @@ describe('router reset / staleness (regression: stale early dispatch swallowed t
   it('reset() clears an early dispatch whose final never arrived', async () => {
     const h = { dispatch: vi.fn(), update: vi.fn(), stop: vi.fn() };
     const r = new UtteranceRouter({ stableMs: 50, modelStableMs: 50, minWords: 3, isFast: t => matchFastPath(t) !== null, isStop: isStopCommand, enabled: true }, h);
-    r.partial('open textedit and type hello'); await new Promise(x => setTimeout(x, 80)); expect(h.dispatch).toHaveBeenCalledTimes(1);
-    r.reset(); r.partial('open youtube and search for lofi'); await new Promise(x => setTimeout(x, 80));
-    expect(h.dispatch).toHaveBeenCalledTimes(2); expect(h.dispatch).toHaveBeenLastCalledWith('open youtube and search for lofi', true);
+    r.partial('write a note about lunch'); await new Promise(x => setTimeout(x, 80)); expect(h.dispatch).toHaveBeenCalledTimes(1);
+    r.reset(); r.partial('summarise this page for me'); await new Promise(x => setTimeout(x, 80));
+    expect(h.dispatch).toHaveBeenCalledTimes(2); expect(h.dispatch).toHaveBeenLastCalledWith('summarise this page for me', true);
+  });
+  it('a search containing "and" is never cut early; after an instant step it goes to Claude, not the web', async () => {
+    const h = { dispatch: vi.fn(), update: vi.fn(), stop: vi.fn() };
+    const r = new UtteranceRouter({ stableMs: 50, modelStableMs: 50, minWords: 3, isFast: t => matchFastPath(t) !== null, isStop: isStopCommand, enabled: true }, h);
+    r.final('search youtube for tom and jerry'); expect(h.dispatch).toHaveBeenLastCalledWith('search youtube for tom and jerry', false);
+    r.final('open youtube and search for lofi'); expect(h.dispatch.mock.calls.slice(1)).toEqual([['open youtube', false], ['(Already done: open youtube.) search for lofi', false]]);
   });
 });
 
@@ -203,4 +215,30 @@ describe('articles after open (live finding: "Open a Slack" went to Claude)', ()
 describe('trailing repeated verb / filler (live finding: "Open Slack open")', () => {
   it.each([['Open Slack open', 'Slack'], ['open slack now please', 'Slack'], ['launch notes launch', 'Notes']])('%s → open_app %s', (t, app) => expect(matchFastPath(t)?.steps[0]).toEqual({ kind: 'open_app', args: { name: app } }));
   it('"open" alone is still not an app', () => expect(matchFastPath('open open')).toBeNull());
+});
+
+import { isStopCommand as stopHi } from '../../packages/agent-orchestrator/src/fastpath';
+describe('stop in Hindi / Hinglish', () => {
+  it('stops on रुको, बस, बंद करो, ruko', () => {
+    for (const t of ['रुको', 'रुक जाओ।', 'बस', 'बस करो', 'बंद करो', 'Ruko', 'bas karo']) expect(stopHi(t), t).toBe(true);
+    for (const t of ['बस स्टॉप खोलो', 'रुको मत', 'busy']) expect(stopHi(t), t).toBe(false);
+  });
+});
+
+describe('Hinglish instant commands', () => {
+  it('opens apps: "<app> open karo / kholo / chalu karo"', () => {
+    expect(matchFastPath('WhatsApp open karo')?.steps[0]).toEqual({ kind: 'open_app', args: { name: 'WhatsApp' } });
+    expect(matchFastPath('slack kholo')?.steps[0]).toEqual({ kind: 'open_app', args: { name: 'Slack' } });
+    expect(matchFastPath('Chrome open kar do')?.steps[0]).toEqual({ kind: 'open_app', args: { name: 'Google Chrome' } });
+    expect(matchFastPath('calculator chalu karo')?.steps[0]).toEqual({ kind: 'open_app', args: { name: 'Calculator' } });
+  });
+  it('tabs, scrolling, back', () => {
+    expect(matchFastPath('naya tab kholo')?.steps[0]).toEqual({ kind: 'key', args: { combo: 'cmd+t' } });
+    expect(matchFastPath('neeche scroll karo')?.steps[0]?.kind).toBe('scroll');
+    expect(matchFastPath('wapas jao')?.steps[0]).toEqual({ kind: 'key', args: { combo: 'cmd+[' } });
+  });
+  it('never treats a chat or message request as an app name', () => {
+    for (const t of ['usme Rahul Mehta ka chat open karo', 'Rahul ki chat kholo', 'mera message open karo', 'WhatsApp mein Rahul ka chat kholo', 'WhatsApp open karo aur message karo'])
+      expect(matchFastPath(t), t).toBeNull();
+  });
 });

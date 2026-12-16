@@ -117,3 +117,50 @@ describe('Claude tasks wait for the whole sentence (live mic finding)', () => {
   it.each(['I want to send', 'open the', 'send a message to', 'can you', 'search for', 'tell Priya that'])('"%s" looks unfinished', t => expect(looksUnfinished(t)).toBe(true));
   it.each(['open gmail', 'reply to the last email from John', 'what is on my screen'])('"%s" looks finished', t => expect(looksUnfinished(t)).toBe(false));
 });
+
+import { clauses } from '@devxdie/audio-engine';
+describe('step-by-step while speaking (instant steps fire before the sentence ends)', () => {
+  const mk = () => { const h = { dispatch: vi.fn(), update: vi.fn(), stop: vi.fn() };
+    return { h, r: new UtteranceRouter({ stableMs: 60, modelStableMs: 60, minWords: 3, isFast: t => matchFastPath(t) !== null, isStop: isStopCommand, enabled: true }, h) }; };
+  it('splits on and / then / aur / phir / और / commas', () => {
+    expect(clauses('WhatsApp open karo aur usme Rahul ka chat kholo').map(c => c.text)).toEqual(['WhatsApp open karo', 'usme Rahul ka chat kholo']);
+    expect(clauses('open slack, then new tab and scroll down').map(c => c.text)).toEqual(['open slack', 'new tab', 'scroll down']);
+    expect(clauses('व्हाट्सएप खोलो और मैसेज भेजो').map(c => c.text)).toEqual(['व्हाट्सएप खोलो', 'मैसेज भेजो']);
+  });
+  it('opens WhatsApp the moment "aur" follows it, then gives Claude the rest at the end', () => {
+    vi.useFakeTimers(); try {
+      const { h, r } = mk();
+      r.partial('WhatsApp open karo');                                     // still talking: not yet (may grow)
+      expect(h.dispatch).not.toHaveBeenCalled();
+      r.partial('WhatsApp open karo aur');                                 // clause closed → act now, no waiting
+      expect(h.dispatch).toHaveBeenCalledWith('WhatsApp open karo', true);
+      r.partial('WhatsApp open karo aur usme Rahul Mehta naam wale bande ka chat open karo');
+      vi.advanceTimersByTime(2000);
+      expect(h.dispatch).toHaveBeenCalledTimes(1);                         // the model part waits for the whole sentence
+      r.final('WhatsApp open karo aur usme Rahul Mehta naam wale bande ka chat open karo aur usme hi message karna hai');
+      expect(h.dispatch).toHaveBeenCalledTimes(2);
+      expect(h.dispatch.mock.calls[1]![0]).toBe('(Already done: WhatsApp open karo.) usme Rahul Mehta naam wale bande ka chat open karo aur usme hi message karna hai');
+      expect(h.update).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+  it('runs several instant steps in order, each as soon as it is closed', () => {
+    vi.useFakeTimers(); try {
+      const { h, r } = mk();
+      r.partial('open safari and'); r.partial('open safari and new tab then'); r.partial('open safari and new tab then scroll down');
+      vi.advanceTimersByTime(200);
+      expect(h.dispatch.mock.calls.map(c => c[0])).toEqual(['open safari', 'new tab', 'scroll down']);
+      r.final('open safari and new tab then scroll down');
+      expect(h.dispatch).toHaveBeenCalledTimes(3);                         // nothing re-sent at the end
+    } finally { vi.useRealTimers(); }
+  });
+  it('splits a final that arrived without partials too', () => {
+    const { h, r } = mk();
+    r.final('open whatsapp and message Rahul saying hi');
+    expect(h.dispatch.mock.calls.map(c => c[0])).toEqual(['open whatsapp', '(Already done: open whatsapp.) message Rahul saying hi']);
+  });
+  it('leaves a sentence that does not start with an instant step to Claude whole', () => {
+    const { h, r } = mk();
+    r.final('message Rahul and tell him I am late');
+    expect(h.dispatch.mock.calls.map(c => c[0])).toEqual(['message Rahul and tell him I am late']);
+  });
+});

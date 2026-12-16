@@ -15,6 +15,9 @@ export const Schemas = {
     askBeforeSensitive: z.boolean().optional(),
     vocabulary: z.string().max(2000).optional(),
     voiceServer: z.boolean().optional(),
+    wakeWord: z.boolean().optional(),
+    voiceLanguage: z.string().regex(/^(auto|[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2})$/).optional(),
+    wakeName: z.string().trim().min(1).max(30).optional(),
     silenceSec: z.number().min(0.4).max(5).optional(),
     actWhileSpeaking: z.boolean().optional(),
     cursorSpeed: z.enum(['instant', 'fast', 'smooth']).optional(),
@@ -22,9 +25,9 @@ export const Schemas = {
 };
 export type Settings = {
   model: 'default' | 'sonnet' | 'opus' | 'haiku'; speed: 'fastest' | 'balanced' | 'careful';
-  speakReplies: boolean; autoListen: boolean; overlayColor: string; approvalTimeoutSec: number; askBeforeSensitive: boolean; vocabulary: string; voiceServer: boolean; silenceSec: number; onboarded: boolean; actWhileSpeaking: boolean; cursorSpeed: 'instant' | 'fast' | 'smooth';
+  speakReplies: boolean; autoListen: boolean; overlayColor: string; approvalTimeoutSec: number; askBeforeSensitive: boolean; vocabulary: string; voiceServer: boolean; wakeWord: boolean; wakeName: string; voiceLanguage: string; /** where the user last dragged the pill (top-left, screen points) */ pillPos?: { x: number; y: number }; silenceSec: number; onboarded: boolean; actWhileSpeaking: boolean; cursorSpeed: 'instant' | 'fast' | 'smooth';
 };
-export const DEFAULT_SETTINGS: Settings = { model: 'default', speed: 'fastest', speakReplies: false, autoListen: true, overlayColor: '#ffffff', approvalTimeoutSec: 30, askBeforeSensitive: false, vocabulary: '', voiceServer: false, silenceSec: 1.0, onboarded: false, actWhileSpeaking: true, cursorSpeed: 'fast' };
+export const DEFAULT_SETTINGS: Settings = { model: 'default', speed: 'fastest', speakReplies: false, autoListen: true, overlayColor: '#ffffff', approvalTimeoutSec: 30, askBeforeSensitive: false, vocabulary: '', voiceServer: false, wakeWord: true, wakeName: 'Yash', voiceLanguage: 'auto', silenceSec: 1.0, onboarded: false, actWhileSpeaking: true, cursorSpeed: 'fast' };
 export const EFFORT = { fastest: 'low', balanced: 'medium', careful: 'high' } as const;
 
 export type PermStatus = { screen: boolean; accessibility: boolean; microphone: string; speech: string; claude: string | null };
@@ -38,6 +41,8 @@ export interface DevxApi {
   getSettings(): Promise<Settings>; setSettings(s: Partial<Settings>): Promise<Settings>;
   getPermissions(): Promise<PermStatus>; requestPermission(kind: 'screen' | 'accessibility' | 'microphone' | 'speech'): Promise<PermStatus>;
   finishOnboarding(): Promise<void>;
+  relaunch(): Promise<void>;
+  pillDrag(phase: 'start' | 'end', grabX?: number, grabY?: number): void;
   openPane(pane: 'speech' | 'microphone'): Promise<void>;
   retryVoice(): Promise<void>;
   setInputMode(on: boolean): Promise<void>;

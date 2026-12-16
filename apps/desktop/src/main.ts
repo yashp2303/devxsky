@@ -1,6 +1,6 @@
 import { app, BrowserWindow, globalShortcut, ipcMain, screen, Menu, nativeImage, shell } from 'electron';
 import { join } from 'node:path';
-import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, appendFileSync } from 'node:fs';
 import { spawn, execFile } from 'node:child_process';
 import { DevxEvent } from '@devxdie/shared';
 import { createRuntime, type Runtime } from '@devxdie/mcp-server';
@@ -8,7 +8,7 @@ import { SYSTEM_PROMPT } from '@devxdie/agent-orchestrator';
 import { VoiceEngine, Speaker, nativeVoiceSpawner, UtteranceRouter, type Spawner } from '@devxdie/audio-engine';
 import { matchFastPath, isStopCommand } from '@devxdie/agent-orchestrator';
 import { PANE_URLS, PillFeed, DispatchGuard, classifyVoiceError, restartDelay, isPermissionIssue, routeLabel, type VoiceIssue } from './voice-ui';
-import { isMuteCommand } from './voice-ui';
+import { isMuteCommand, matchWake, isSleepCommand } from './voice-ui';
 import { Schemas, DEFAULT_SETTINGS, EFFORT, type Settings, type PermStatus } from './shared/ipc';
 
 // Finder-launched apps get a minimal PATH; Claude Code usually lives in one of these.
@@ -34,13 +34,39 @@ export function broadcast(e: unknown) {
 }
 
 // ---------------- windows ----------------
-function pillBounds() { const wa = screen.getPrimaryDisplay().workArea; return { x: Math.round(wa.x + (wa.width - PILL_W) / 2), y: wa.y + wa.height - PILL_H - 28, width: PILL_W, height: PILL_H }; }
+// The pill opens where the user last dropped it (any side, any display); bottom-centre the first time, or if that display is gone.
+function pillBounds() {
+  const p = S.settings.pillPos;
+  if (p) { const d = screen.getDisplayMatching({ x: p.x, y: p.y, width: PILL_W, height: PILL_H }).workArea;
+    const x = Math.min(Math.max(p.x, d.x), d.x + d.width - PILL_W), y = Math.min(Math.max(p.y, d.y), d.y + d.height - PILL_H);
+    return { x: Math.round(x), y: Math.round(y), width: PILL_W, height: PILL_H }; }
+  const wa = screen.getPrimaryDisplay().workArea; return { x: Math.round(wa.x + (wa.width - PILL_W) / 2), y: wa.y + wa.height - PILL_H - 28, width: PILL_W, height: PILL_H };
+}
 function createPill() {
   S.pill = new BrowserWindow({ ...pillBounds(), frame: false, transparent: true, hasShadow: false, resizable: false, movable: true, alwaysOnTop: true,
     skipTaskbar: true, show: false, fullscreenable: false, webPreferences: secure });
   S.pill.setAlwaysOnTop(true, 'floating'); S.pill.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   S.pill.setContentProtection(true);            // never captured into the model's view
   S.pill.loadFile(page('pill'));
+  // drag from anywhere: main follows the real cursor at 60 fps between the renderer's start/end
+  let follow: NodeJS.Timeout | null = null;
+  ipcMain.on('devx:pill:drag', (e, phase: unknown, gx: unknown, gy: unknown) => {
+    if (e.sender !== S.pill.webContents) return;
+    if (follow) { clearInterval(follow); follow = null; }
+    if (phase !== 'start') { S.pill.emit('moved'); return; }
+    // keep the grabbed point under the cursor (the offset comes from the press itself, not from a cursor read that lags)
+    const dx = Math.min(PILL_W, Math.max(0, Number(gx) || 0)), dy = Math.min(PILL_H, Math.max(0, Number(gy) || 0));
+    const until = Date.now() + 30_000;                           // safety: never follow forever if "end" is lost
+    follow = setInterval(() => {
+      if (Date.now() > until) { clearInterval(follow!); follow = null; return; }
+      const c = screen.getCursorScreenPoint(); S.pill.setPosition(c.x - dx, c.y - dy);
+    }, 16);
+  });
+  let saveTimer: NodeJS.Timeout | null = null;
+  S.pill.on('moved', () => {                     // the user dragged it: remember the spot
+    const b = S.pill.getBounds(); S.settings.pillPos = { x: b.x, y: b.y }; if (process.env.DEVX_LOG) console.log(`[pill] moved to ${b.x},${b.y}`);
+    if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; saveSettings(); }, 400);
+  });
 }
 function createPause() {
   S.pause = new BrowserWindow({ width: PAUSE, height: PAUSE, frame: false, transparent: true, hasShadow: false, resizable: false, focusable: false,
@@ -59,7 +85,7 @@ function createOverlay() {
 }
 function openOnboarding() {
   if (S.onboarding && !S.onboarding.isDestroyed()) { S.onboarding.show(); return; }
-  S.onboarding = new BrowserWindow({ width: 560, height: 640, titleBarStyle: 'hiddenInset', resizable: false, show: false, backgroundColor: '#0b0b0d', webPreferences: secure });
+  S.onboarding = new BrowserWindow({ width: 560, height: 760, titleBarStyle: 'hiddenInset', resizable: false, show: false, backgroundColor: '#0b0b0d', webPreferences: secure });
   S.onboarding.loadFile(page('onboarding')); S.onboarding.once('ready-to-show', () => S.onboarding?.show());
 }
 function openSettings() {
@@ -164,21 +190,31 @@ function voiceSpawner(): Spawner {
   return () => {
     process.env.DEVX_SILENCE = String(S.settings.silenceSec);
     // names/words to expect: the user's own list first, then installed app names ("Warp", "Slack"…) so they are not misheard
-    process.env.DEVX_VOCAB = [...S.settings.vocabulary.split(/[,\n]/).map(w => w.trim()).filter(Boolean), ...installedApps()].slice(0, 150).join(',');
+    process.env.DEVX_VOCAB = [`Hey ${S.settings.wakeName}`, `Bye ${S.settings.wakeName}`, S.settings.wakeName, ...S.settings.vocabulary.split(/[,\n]/).map(w => w.trim()).filter(Boolean), ...installedApps()].slice(0, 150).join(',');
     process.env.DEVX_ONDEVICE = S.settings.voiceServer ? '0' : '1';
+    process.env.DEVX_LOCALE = S.settings.voiceLanguage === 'auto' ? '' : S.settings.voiceLanguage;   // '' → the Mac's language
     return sp();
   };
 }
 const dispatchGuard = new DispatchGuard(1500);
+function sendVoiceCommand(text: string, early: boolean) {
+  if (!dispatchGuard.allow(text)) return;                                          // same utterance already sent (partial → final / replay)
+  const fast = matchFastPath(text);
+  broadcast({ t: 'voice_dispatch', text, early, route: fast ? 'fast' : 'model', label: routeLabel(fast?.say), at: Date.now() });
+  // Steps from one sentence run in order: Claude's part waits until the instant step before it ("open WhatsApp") is done,
+  // otherwise it would arrive mid-step and be taken as a correction. A model submit returns as soon as it is sent.
+  voiceQueue = voiceQueue.then(() => S.rt.orch.submit(text)).catch(() => {});
+}
+let voiceQueue: Promise<unknown> = Promise.resolve();
 export const router = new UtteranceRouter(
   { stableMs: 450, minWords: 3, isFast: t => matchFastPath(t) !== null, isStop: isStopCommand, get enabled() { return S.settings.actWhileSpeaking; } },
   {
     dispatch: (text, early) => {
       if (isMuteCommand(text)) { setMuted(true); return; }                             // "mute" / "stop listening" (unmute: button or ⌘⇧M)
-      if (!dispatchGuard.allow(text)) return;                                          // same utterance already sent (partial → final / replay)
-      const fast = matchFastPath(text);
-      broadcast({ t: 'voice_dispatch', text, early, route: fast ? 'fast' : 'model', label: routeLabel(fast?.say), at: Date.now() });
-      void S.rt.orch.submit(text);
+      if (S.settings.wakeWord && isSleepCommand(text, S.settings.wakeName)) { endSession(); return; }   // "Bye Yash"
+      const w = S.settings.wakeWord ? matchWake(text, S.settings.wakeName) : null;   // "Hey Yash" while already open
+      if (w) { if (!w.rest) { chime(); S.pill.setBounds(pillBounds()); S.pill.showInactive(); return; } text = w.rest; }   // already open: chime + bring the pill up
+      sendVoiceCommand(text, early);
     },
     update: (full, sent) => { broadcast({ t: 'voice_dispatch', text: full, early: false, update: true, at: Date.now() });
       if (matchFastPath(full) && !S.rt.orch.active) { void S.rt.orch.submit(full); return; }
@@ -217,10 +253,50 @@ function startVoice() {
 function stopVoice() { if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; } S.voice?.stop(); feed.dispose(); }
 function retryVoice() { restartAttempts = 0; voiceIssue = null; if (S.muted) S.muted = false; startVoice(); }
 
+// ---------------- wake word ----------------
+// While no session is open, a second on-device recognizer listens only for "Hey <name>". It opens the session the moment
+// the phrase shows up in a partial (with a chime, like Siri), and hands whatever followed ("…open Slack") to the agent once
+// that utterance is final. Muting, or switching the wake word off, stops it.
+let wake: VoiceEngine | null = null, wakeHit: { at: number; timer: NodeJS.Timeout } | null = null, wakeRestart: NodeJS.Timeout | null = null;
+const chime = () => { try { spawn('/usr/bin/afplay', ['/System/Library/Sounds/Tink.aiff'], { stdio: 'ignore' }).unref(); } catch { /* no sound */ } };
+function wakeWanted() { return S.settings.wakeWord && !S.session && !S.muted && !!S.rt && !isPermissionIssue(voiceIssue); }
+function finishWake(rest: string) {
+  if (wakeHit) { clearTimeout(wakeHit.timer); wakeHit = null; }
+  stopWake(); startSession();
+  if (rest) { if (process.env.DEVX_LOG) console.log(`[wake] command: ${rest}`); sendVoiceCommand(rest, false); }
+}
+export function startWake() {
+  if (wake?.listening || !wakeWanted()) return;
+  if (!wake) {
+    wake = new VoiceEngine(voiceSpawner());
+    wake.events.on(e => {
+      if (e.t === 'partial' && !wakeHit && matchWake(e.text, S.settings.wakeName)) {
+        if (process.env.DEVX_LOG) console.log(`[wake] heard: ${e.text}`);
+        chime(); S.session = true; broadcast({ t: 'session', on: true }); S.pill.setBounds(pillBounds()); S.pill.showInactive();
+        wakeHit = { at: Date.now(), timer: setTimeout(() => finishWake(''), 4000) };   // the final never came: open anyway
+      }
+      if (e.t === 'final') {
+        const m = matchWake(e.text, S.settings.wakeName);
+        if (process.env.DEVX_LOG) console.log(`[wake] final: ${e.text}${m ? '  → wake' : '  (not the wake phrase)'}`);
+        if (m && !wakeHit) chime();
+        if (m || wakeHit) finishWake(m?.rest ?? '');
+      }
+      if (e.t === 'error' && isPermissionIssue(classifyVoiceError(e.message))) { stopWake(); return; }
+      if (e.t === 'ended' || e.t === 'error') {           // the helper recycles every ~55 s: keep listening
+        if (wakeHit) { finishWake(''); return; }
+        if (!wakeRestart) wakeRestart = setTimeout(() => { wakeRestart = null; startWake(); }, 400);
+      }
+    });
+  }
+  wake.start();
+}
+export function stopWake() { if (wakeRestart) { clearTimeout(wakeRestart); wakeRestart = null; } wake?.stop(); }
+
 // ---------------- session ----------------
 export function startSession() {
+  stopWake();
   if (!S.session) { S.session = true; broadcast({ t: 'session', on: true }); }
-  S.pill.setBounds(pillBounds()); S.pill.showInactive();      // never steal focus from the app the user (or agent) is working in
+  S.pill.setBounds(pillBounds()); if (process.env.DEVX_LOG) console.log(`[pill] shown at ${JSON.stringify(S.pill.getBounds())} saved=${JSON.stringify(S.settings.pillPos)}`); S.pill.showInactive();      // never steal focus from the app the user (or agent) is working in
   if (S.settings.autoListen) { restartAttempts = 0; startVoice(); }
 }
 export function endSession() {
@@ -231,9 +307,10 @@ export function endSession() {
   if (!S.pill.isDestroyed()) S.pill.hide();
   if (!S.pause.isDestroyed()) S.pause.hide();
   broadcast({ t: 'session', on: false });
+  setTimeout(startWake, 500);                                   // back to waiting for "Hey <name>"
 }
 export function setMuted(on: boolean) {
-  S.muted = on; if (on) stopVoice(); else if (S.session) startVoice();
+  S.muted = on; if (on) { stopVoice(); stopWake(); } else if (S.session) startVoice(); else startWake();
   broadcast({ t: 'mute', muted: on }); buildDockMenu(); return on;
 }
 function buildDockMenu() {
@@ -260,11 +337,15 @@ function registerIpc() {
   ipcMain.handle('devx:settings:set', guard(Schemas.settingsSet, async v => {
     const reconnect = (v.model !== undefined && v.model !== S.settings.model) || (v.speed !== undefined && v.speed !== S.settings.speed);
     S.settings = { ...S.settings, ...v }; saveSettings(); applySettings();
+    if (v.voiceLanguage !== undefined) { if (S.voice?.listening) { stopVoice(); setTimeout(startVoice, 400); } }   // new language → new recognizer
+    if (v.wakeWord !== undefined || v.wakeName !== undefined || v.voiceLanguage !== undefined) { stopWake(); wake = null; setTimeout(startWake, 500); }   // new name → new vocabulary
     if (reconnect) await reconnectProvider();
     broadcast({ t: 'settings', settings: S.settings }); return S.settings;
   }));
   ipcMain.handle('devx:perm:get', () => permissions());
   ipcMain.handle('devx:perm:request', guard(Schemas.permKind, v => requestPermission(v.kind)));
+  // Screen Recording is only picked up by a fresh process, so the wizard offers a relaunch once it is switched on.
+  ipcMain.handle('devx:relaunch', e => { if (e.sender !== S.onboarding?.webContents) return; app.relaunch(); app.exit(0); });
   ipcMain.handle('devx:onboarding:done', () => { S.settings.onboarded = true; saveSettings(); S.onboarding?.close(); startSession(); });
   ipcMain.handle('devx:input-mode', (e, on: unknown) => {
     if (e.sender !== S.pill.webContents) return;
@@ -273,6 +354,12 @@ function registerIpc() {
 }
 
 // ---------------- boot ----------------
+// DEVX_LOG also writes to /tmp/devx-app.log, so the log survives "Restart DevXDie" (a relaunch loses the terminal).
+if (process.env.DEVX_LOG) { const orig = console.log.bind(console); console.log = (...a: unknown[]) => { orig(...a); try { appendFileSync('/tmp/devx-app.log', a.map(String).join(' ') + '\n'); } catch { /* */ } }; }
+// One DevXDie at a time: the packaged app and `npm run desktop` share the same profile, so a second launch hands over to
+// the copy already running (which opens its pill) and quits. Test runs keep their own instance.
+if (!process.env.DEVX_SMOKE && !process.env.DEVX_E2E && !app.requestSingleInstanceLock()) { console.log('[boot] DevXDie is already running — showing it'); app.exit(0); }
+app.on('second-instance', () => { if (S.pill) startSession(); });
 app.whenReady().then(async () => {
   loadSettings();
   if (process.platform === 'darwin') {
@@ -288,6 +375,7 @@ app.whenReady().then(async () => {
   if (process.env.DEVX_SMOKE || process.env.DEVX_E2E) { (await import('./test-hooks')).run(); return; }
   const p = await permissions();
   if (!S.settings.onboarded || !p.screen || !p.accessibility) openOnboarding(); else startSession();
+  if (!S.session) startWake();                                          // listen for "Hey <name>" from launch, not only after a "Bye"
 });
-app.on('will-quit', () => { globalShortcut.unregisterAll(); stopVoice(); S.speaker.stop(); void S.rt?.shutdown(); });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); stopVoice(); stopWake(); S.speaker.stop(); void S.rt?.shutdown(); });
 app.on('window-all-closed', () => { /* stays alive: Dock + shortcut */ });

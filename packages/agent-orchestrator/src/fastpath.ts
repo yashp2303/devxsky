@@ -49,7 +49,7 @@ function matchWeb(t: string): FastPlan | null {
   if ((m = t.match(/^(?:open|go to|visit|navigate to|head to|take me to) ((?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|ai|dev|co|in|edu|gov|app)(?:\/\S*)?)$/))) return url(m[1]!.startsWith('http') ? m[1]! : `https://${m[1]}`, `Opened ${m[1]}`);
   return null;
 }
-const COMPOUND = /\b(and|then|after|before|but|if|while|also)\b|,|;/;
+const COMPOUND = /\b(and|then|after|before|but|if|while|also|aur|phir|fir)\b|,|;|और|फिर/;
 
 const LEAD = /^(?:(?:hey|hi|ok|okay|alright|all right|so|well|um+|uh+|er|erm|hmm+|dev ?x(?:die)?|devex|computer|please|kindly|can you|could you|would you|will you|i want you to|i need you to|i would like you to|i'd like you to|go ahead and|just|now|let's|let us)\b[,\s]*)+/;
 const TRAIL = /(?:[,\s]+(?:please|for me|now|right now|thanks|thank you|real quick|quickly|ok|okay))+$/;
@@ -64,6 +64,18 @@ const ASR_FIXES: Array<[RegExp, string]> = [
   // "new time zone" or "paste the beast" are untouched
   [/^(new|close|next|previous|reopen) (?:time|tom|tim|tub|top)$/g, '$1 tab'], [/^(?:beast|based|pays|paced|pasted)$/g, 'paste'], [/\s+dot\s+(com|org|net|io|ai|dev|co|in|edu|gov|app)\b/g, '.$1'],
 ];
+/** Hinglish → the English command it means ("WhatsApp open karo" → "open whatsapp"). Chat / message / possessive
+ *  phrases ("Rahul ka chat kholo", "usme message karo") are never app names: they stay with Claude. */
+const HI_NOT_APP = /\b(ka|ki|ke|ko|mein|me|main|usme|isme|uska|uski|unka|chat|chats|message|msg|bande|banda|wale|wala|vala|vale|wali|naam|name|mera|meri|mere|apna|apni|tera|teri)\b/;
+function hinglish(s: string): string {
+  if (/^(?:ek )?(?:naya|nayi|new) tab (?:kholo|khol do|open karo|open kar do|chahiye)$/.test(s)) return 'new tab';
+  if (/^(?:neeche|niche|nichay) scroll (?:karo|kar do|kijiye)$/.test(s)) return 'scroll down';
+  if (/^(?:upar|oopar|uper) scroll (?:karo|kar do|kijiye)$/.test(s)) return 'scroll up';
+  if (/^(?:wapas|vapas|peeche|piche) (?:jao|jaao|chalo|jaiye)$/.test(s)) return 'go back';
+  const m = s.match(/^(.{2,30}?) (?:ko )?(?:open|khol|chalu|start|launch)(?: (?:karo|kar do|kardo|kijiye|karna hai|karna|kar|do|dijiye|please))+$/)
+         ?? s.match(/^(.{2,30}?) (?:kholo|khol do|kholiye|kholna hai|khol)$/);
+  return m && !HI_NOT_APP.test(m[1]!) ? `open ${m[1]}` : s;
+}
 const LEAD_VERB_FIX = /^(?:fire up|bring up|pull up|boot up|open up|launch up)\b/;
 
 export function normalize(t: string): string {
@@ -71,6 +83,7 @@ export function normalize(t: string): string {
   s = s.replace(LEAD, '').replace(/[,;:\s]+$/, '').replace(TRAIL, '').replace(/[,;:\s]+$/, '');
   if (LEAD_VERB_FIX.test(s) && !/^(?:bring|pull) up /.test(s)) s = s.replace(LEAD_VERB_FIX, 'open');
   for (const [re, to] of ASR_FIXES) s = s.replace(re, to);
+  s = hinglish(s);
   // recognizer partials sometimes repeat the verb or trail a filler ("open slack open", "open slack now please")
   if (/^(?:open|launch|start|go to|switch to) \S/.test(s)) s = s.replace(/(?: (?:open|launch|start|please|now|right now|for me))+$/, '');
   return s.replace(/\s+/g, ' ').trim();
@@ -116,5 +129,7 @@ export function matchFastPath(raw: string): FastPlan | null {
 const STOP_RE = /^(?:no )?(?:(?:stop|cancel|abort|halt|enough|never ?mind|forget it)(?: it| that| this| talking| everything| all| right there)?(?: now)? ?)+$/;
 const PAUSE_RE = /^(?:(?:pause|wait|hold on|hold up|hang on|one sec(?:ond)?|one moment)(?: a (?:sec(?:ond)?|moment|minute|bit))?(?: please)? ?)+$/;
 const flat = (raw: string) => normalize(raw).replace(/[,;:]/g, ' ').replace(/\s+/g, ' ').trim();
-export const isStopCommand = (raw: string) => STOP_RE.test(flat(raw));
+// Hindi / Hinglish stop: "रुको", "रुक जाओ", "बस", "बंद करो", "ruko", "bas karo".
+const STOP_HI_RE = /^(?:(?:रुको|रुक जाओ|रुकिए|बस|बस करो|बंद करो|ठहरो|मत करो|ruko|ruk jao|bas|bas karo|band karo)\s*)+$/;
+export const isStopCommand = (raw: string) => STOP_RE.test(flat(raw)) || STOP_HI_RE.test(raw.toLowerCase().replace(/[.,!?।]/g, ' ').replace(/\s+/g, ' ').trim());
 export const isPauseCommand = (raw: string) => PAUSE_RE.test(flat(raw));

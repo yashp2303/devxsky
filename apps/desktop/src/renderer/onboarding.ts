@@ -31,3 +31,42 @@ for (const r of rows) r.querySelector('button')?.addEventListener('click', async
 });
 document.getElementById('go')!.onclick = () => { void devx.finishOnboarding(); };
 const poll = async () => paint(await devx.getPermissions()); void poll(); setInterval(poll, 1000);
+
+// ---- "Allow all": one click walks through every permission in order ----
+// macOS never lets an app switch its own privacy toggles on, so each step shows the system prompt (or opens the exact
+// Settings page) and waits until the user turns that switch on, then moves to the next one by itself.
+type Kind = 'microphone' | 'speech' | 'accessibility' | 'screen';
+const LABEL: Record<Kind, string> = { microphone: 'Microphone', speech: 'Speech Recognition', accessibility: 'Accessibility', screen: 'Screen Recording' };
+const granted = (p: PermStatus, k: Kind) => k === 'screen' ? p.screen : k === 'accessibility' ? p.accessibility : (p as any)[k] === 'authorized';
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+const allBtn = document.getElementById('all') as HTMLButtonElement;
+const stepEl = document.getElementById('step')!;
+let running = false;
+async function waitFor(k: Kind, ms: number): Promise<boolean> {
+  for (const end = Date.now() + ms; Date.now() < end;) { const p = await devx.getPermissions(); paint(p); if (granted(p, k)) return true; await sleep(800); }
+  return false;
+}
+allBtn.onclick = async () => {
+  if (running) return; running = true; allBtn.disabled = true;
+  const skipped: Kind[] = [];
+  try {
+    for (const k of ['microphone', 'speech', 'accessibility', 'screen'] as Kind[]) {
+      if (granted(await devx.getPermissions(), k)) continue;
+      stepEl.textContent = k === 'accessibility' || k === 'screen'
+        ? `${LABEL[k]}: in the Settings page that opened, turn on "devx-native" (DevXDie's helper).`
+        : `${LABEL[k]}: click Allow in the macOS prompt.`;
+      pending.add(k); try { paint(await devx.requestPermission(k)); } finally { pending.delete(k); }
+      if (k === 'screen' && !(await waitFor(k, 4000))) {
+        // A Screen Recording grant only takes effect in a new process: wait for the switch, then relaunch.
+        stepEl.textContent = 'Screen Recording: turn on "devx-native", then click "Restart DevXDie" (macOS needs a restart for this one).';
+        allBtn.textContent = 'Restart DevXDie'; allBtn.disabled = false;
+        allBtn.onclick = () => { void devx.relaunch(); };
+        return;
+      }
+      if (!(await waitFor(k, 120_000))) skipped.push(k);
+    }
+    const p = await devx.getPermissions(); paint(p);
+    if (p.screen && p.accessibility && p.claude) { stepEl.textContent = 'All set. Starting DevXDie…'; await sleep(600); void devx.finishOnboarding(); }
+    else stepEl.textContent = skipped.length ? `Still off: ${skipped.map(k => LABEL[k]).join(', ')}. Click Allow all to try again.` : (!p.claude ? 'Install Claude Code and sign in (`claude`), then click Start.' : '');
+  } finally { if (allBtn.textContent === 'Allow all') { allBtn.disabled = false; running = false; } }
+};

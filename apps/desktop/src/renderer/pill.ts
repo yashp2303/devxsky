@@ -111,3 +111,30 @@ devx.onEvent((e: any) => {
     case 'error': show(e.message, 'err', 8000); break;
   }
 });
+
+// ---- drag from anywhere on the pill ----
+// Press anywhere (text included) and move > 4 px → the pill follows the mouse until you let go; main moves the window
+// from the real cursor position, so it keeps up even when the mouse runs ahead of the window. A press without moving is
+// still an ordinary click (the text opens typing). Buttons and the text box stay clickable.
+let press: { x: number; y: number; gx: number; gy: number; dragging: boolean; id: number } | null = null;
+const pillEl = $('pill');
+pillEl.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || (e.target as Element).closest('button, input, #appr')) return;
+  press = { x: e.screenX, y: e.screenY, gx: e.clientX, gy: e.clientY, dragging: false, id: e.pointerId };   // the exact spot grabbed
+  pillEl.setPointerCapture(e.pointerId);
+});
+pillEl.addEventListener('pointermove', e => {
+  if (!press || press.dragging || Math.hypot(e.screenX - press.x, e.screenY - press.y) < 4) return;
+  press.dragging = true; document.body.classList.add('dragging'); devx.pillDrag('start', press.gx, press.gy);
+});
+const endPress = () => {
+  if (!press) return;
+  const wasDrag = press.dragging; try { pillEl.releasePointerCapture(press.id); } catch { /* */ } press = null;
+  if (wasDrag) {
+    document.body.classList.remove('dragging'); devx.pillDrag('end');
+    window.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });   // a drag is not a click
+  }
+};
+pillEl.addEventListener('pointerup', endPress);
+pillEl.addEventListener('pointercancel', endPress);
+window.addEventListener('blur', endPress);
