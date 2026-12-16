@@ -2,9 +2,9 @@ import http from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { TOOLS, toRequest, type ActionExecutor } from '@devxdie/agent-orchestrator';
+import { TOOLS, toRequest, type ActionExecutor } from '@devxsky/agent-orchestrator';
 
-/** Loopback-only, bearer-token-protected MCP server exposing DevXDie's computer tools to Claude Code. */
+/** Loopback-only, bearer-token-protected MCP server exposing DevXSky's computer tools to Claude Code. */
 export class ToolHost {
   readonly token = randomBytes(24).toString('hex');
   private srv: http.Server | null = null;
@@ -13,7 +13,7 @@ export class ToolHost {
   get url() { return `http://127.0.0.1:${this.port}/mcp`; }
 
   private build(): McpServer {
-    const s = new McpServer({ name: 'devxdie', version: '0.1.0' });
+    const s = new McpServer({ name: 'devxsky', version: '0.1.0' });
     for (const t of TOOLS) {
       s.tool(t.name, t.description, t.shape, async (input: Record<string, unknown>) => {
         const r = await this.exec.run(toRequest(t.name, input));

@@ -5,8 +5,8 @@ import { app, globalShortcut, nativeImage, screen } from 'electron';
 import { writeFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
-import { NativeBridge } from '@devxdie/computer-control';
-import type { DevxEvent } from '@devxdie/shared';
+import { NativeBridge } from '@devxsky/computer-control';
+import type { DevxEvent } from '@devxsky/shared';
 import { S, SHORTCUT, startSession, endSession, permissions } from './main';
 import { BrowserWindow } from 'electron';
 const speak = (items: Array<{ words?: string; parts?: string[]; wordMs?: number; pauseMs?: number; hesitateMs?: number }>) => writeFileSync(process.env.DEVX_VOICE_SCRIPT ?? '/tmp/devx-voice-script.json', JSON.stringify(items));
@@ -195,9 +195,9 @@ async function e2e(out: string) {
     return { ok: stopped && Date.now() - tk < 1500, stopped, msFromWordToStop: Date.now() - tk };
   });
 
-  // 1c. The DevXDie cursor is really visible on screen during a real click (full-screen OS screenshot, not a window capture).
+  // 1c. The DevXSky cursor is really visible on screen during a real click (full-screen OS screenshot, not a window capture).
   //     The overlay is normally hidden from screenshots so the model never sees it; it is made capturable for this check only.
-  await step('cursor: DevXDie cloud cursor is visible on the real screen at a real click', async () => {
+  await step('cursor: DevXSky cloud cursor is visible on the real screen at a real click', async () => {
     const ok = await S.rt.ctl.openApp('Calculator'); await wait(900);
     S.rt.orch.token = new (S.rt.orch.token.constructor as any)();
     let target: { x: number; y: number } | null = null;
@@ -225,7 +225,7 @@ async function e2e(out: string) {
 
   // 1d. Click accuracy + latency: 9 targets, real HID clicks — raw coords, AX label (click_element), and via Claude
   await step('cursor: click accuracy & speed on a 3×3 target window (native, by-label, Claude)', async () => {
-    const fx = new BrowserWindow({ width: 600, height: 420, x: 120, y: 120, title: 'DevXDie Click Test', alwaysOnTop: true, webPreferences: { contextIsolation: true, sandbox: true } });
+    const fx = new BrowserWindow({ width: 600, height: 420, x: 120, y: 120, title: 'DevXSky Click Test', alwaysOnTop: true, webPreferences: { contextIsolation: true, sandbox: true } });
     await fx.loadFile(join(__dirname, 'renderer', 'fixture.html')); fx.focus(); app.focus({ steal: true }); await wait(700);
     const cb = fx.getContentBounds();
     const rects: Array<{ label: string; x: number; y: number }> = await js(fx, `[...document.querySelectorAll('button')].map(b => { const r = b.getBoundingClientRect(); return { label: b.textContent, x: r.x + r.width / 2, y: r.y + r.height / 2 }; })`);
@@ -241,12 +241,12 @@ async function e2e(out: string) {
     const fb = fx.getBounds(); const act = await S.rt.ctl.native.call('activate', { pid: process.pid }); await wait(300);
     const frontNow = await frontTitle();
     S.rt.orch.token = new (S.rt.orch.token.constructor as any)();
-    const byLabel = await S.rt.executor.run({ kind: 'click_element', args: { label: 'Seven', app: app.isPackaged ? 'DevXDie' : 'Electron' } }, false);
+    const byLabel = await S.rt.executor.run({ kind: 'click_element', args: { label: 'Seven', app: app.isPackaged ? 'DevXSky' : 'Electron' } }, false);
     await wait(200); const clicks1: any[] = await js(fx, 'clicks');
     const labelOk = clicks1.at(-1)?.label === 'Seven';
     // via Claude (vision/AX decides, real model)
     await S.rt.ctl.native.call('activate', { pid: process.pid }); fx.focus(); await wait(300); const t0 = Date.now();
-    await submit('In the window titled "DevXDie Click Test", click the button labelled Five. Then reply "done".');
+    await submit('In the window titled "DevXSky Click Test", click the button labelled Five. Then reply "done".');
     const st = await settle(); const clicks2: any[] = await js(fx, 'clicks');
     const claudeOk = clicks2.some(c => c.label === 'Five' && c.t >= t0);
     fx.destroy();

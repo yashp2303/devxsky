@@ -1,5 +1,5 @@
 # Security model
-**Trust boundaries:** user ⟶ panel (trusted) · screen content, AX labels, web/email text (UNTRUSTED data) · Claude Code (semi-trusted: its tools are restricted to DevXDie's MCP tools) · native daemon (trusted, local).
+**Trust boundaries:** user ⟶ panel (trusted) · screen content, AX labels, web/email text (UNTRUSTED data) · Claude Code (semi-trusted: its tools are restricted to DevXSky's MCP tools) · native daemon (trusted, local).
 - Electron: `contextIsolation:true`, `nodeIntegration:false`, `sandbox:true`, strict CSP, all IPC payloads zod-validated with `.strict()` (verified by test: 4/4 malformed calls rejected; renderer has no `require`/`process`).
 - MCP host: binds 127.0.0.1 on a random port, 24-byte random bearer token per run, 401 otherwise (tested). Token is written only to a 0600 temp config.
 - Claude Code built-ins denied: Bash, Edit, Write, MultiEdit, NotebookEdit, WebFetch, WebSearch, Read, Glob, Grep, Task, Agent, TodoWrite; `--strict-mcp-config`.

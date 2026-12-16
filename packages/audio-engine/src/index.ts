@@ -1,6 +1,6 @@
 import { spawn, ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { Emitter } from '@devxdie/shared';
+import { Emitter } from '@devxsky/shared';
 
 export type VoiceEvent =
   | { t: 'ready' } | { t: 'level'; rms: number }

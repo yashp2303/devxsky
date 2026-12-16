@@ -1,9 +1,9 @@
-import { Emitter, DevxEvent } from '@devxdie/shared';
-import { ApprovalBroker, AuditLog } from '@devxdie/safety';
-import { ComputerController, type NativeTransport } from '@devxdie/computer-control';
-import { OverlayEngine } from '@devxdie/overlay-engine';
-import { ActionExecutor, Orchestrator, toRequest } from '@devxdie/agent-orchestrator';
-import { MockProvider, type MockScript } from '@devxdie/ai-providers';
+import { Emitter, DevxEvent } from '@devxsky/shared';
+import { ApprovalBroker, AuditLog } from '@devxsky/safety';
+import { ComputerController, type NativeTransport } from '@devxsky/computer-control';
+import { OverlayEngine } from '@devxsky/overlay-engine';
+import { ActionExecutor, Orchestrator, toRequest } from '@devxsky/agent-orchestrator';
+import { MockProvider, type MockScript } from '@devxsky/ai-providers';
 import { FakeNative } from './fake-native';
 
 export function build(script: MockScript, opts: { native?: FakeNative; approvalMs?: number; settleMs?: number; audit?: string | null; askBeforeSensitive?: () => boolean } = {}) {

@@ -23,5 +23,5 @@
 - Permissions: Screen Recording + Accessibility (VB, spokesperson). Sees all windows and monitors; no redaction zones.
 - Model: GPT-6.1 Terra; no model choice. Speed claims (10×/17×/26×; ~2 min vs 11 min OSWorld task) are OpenAI's own, unverified independently.
 
-## Implication for DevXDie
-Skydive's headline capability depends on a **proprietary natively audio+video-streaming model and rebuilt inference stack**. DevXDie cannot reproduce that; it must use publicly available realtime APIs (Gemini Live accepts audio + video frames in one session; OpenAI Realtime accepts audio + images). See `execution-data-flow.md` and `../architecture-selection.md`.
+## Implication for DevXSky
+Skydive's headline capability depends on a **proprietary natively audio+video-streaming model and rebuilt inference stack**. DevXSky cannot reproduce that; it must use publicly available realtime APIs (Gemini Live accepts audio + video frames in one session; OpenAI Realtime accepts audio + images). See `execution-data-flow.md` and `../architecture-selection.md`.

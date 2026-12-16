@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
-import { Emitter } from '@devxdie/shared';
-import type { NativeEvent, NativeTransport } from '@devxdie/computer-control';
+import { Emitter } from '@devxsky/shared';
+import type { NativeEvent, NativeTransport } from '@devxsky/computer-control';
 
 export class FakeNative implements NativeTransport {
   events = new Emitter<NativeEvent>();

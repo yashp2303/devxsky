@@ -1,10 +1,10 @@
-import { Emitter } from '@devxdie/shared';
+import { Emitter } from '@devxsky/shared';
 import type { AgentProvider, ProviderCapabilities, ProviderEvent, ProviderStartOptions } from './index.js';
 import { UnsupportedCapability } from './index.js';
 
 export interface MockApi {
   say(text: string, final?: boolean): void;
-  /** Invoke a DevXDie tool (goes through the real executor + safety path). */
+  /** Invoke a DevXSky tool (goes through the real executor + safety path). */
   tool(name: string, input: Record<string, unknown>): Promise<unknown>;
   /** Resolves with the next steering message sent mid-task, or null if aborted. */
   nextMessage(): Promise<string | null>;

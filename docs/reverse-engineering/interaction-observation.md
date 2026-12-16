@@ -1,8 +1,8 @@
 # Interaction observation catalogue
 
-**Important:** none of these were executed against Skydive (no access). "Expected (from evidence)" is what official sources state; the DevXDie column is what we **executed** (see `../testing/test-results.md`).
+**Important:** none of these were executed against Skydive (no access). "Expected (from evidence)" is what official sources state; the DevXSky column is what we **executed** (see `../testing/test-results.md`).
 
-| ID | Scenario | Expected from evidence | DevXDie result |
+| ID | Scenario | Expected from evidence | DevXSky result |
 |---|---|---|---|
 | S1 | Voice-driven task (launch→speak→act→interrupt→verify) | Starts acting while user still speaking (V "often"); interruptible any time (V) | Text path: PASS live. Voice path: **BLOCKED** (Speech Recognition permission not granted); protocol tested with fake helper |
 | S2 | Text-driven task | Same as S1 | PASS live: Calculator 12×7 = 84 (real Claude Code) |

@@ -1,8 +1,8 @@
 # UI behaviour analysis
 
-**Evidence:** The official page gives only: new icon bottom-left of ChatGPT app, Dock icon with hover name, a shortcut, an on-screen stop button, overlays drawn on screen. No screenshot, dimension, font or colour was available to us (see gaps). **All DevXDie visuals are therefore an independent design**, not a reconstruction.
+**Evidence:** The official page gives only: new icon bottom-left of ChatGPT app, Dock icon with hover name, a shortcut, an on-screen stop button, overlays drawn on screen. No screenshot, dimension, font or colour was available to us (see gaps). **All DevXSky visuals are therefore an independent design**, not a reconstruction.
 
-| Aspect | Skydive | DevXDie implementation |
+| Aspect | Skydive | DevXSky implementation |
 |---|---|---|
 | Window model | U | Frameless, translucent (`vibrancy: hud`), always-on-top floating panel 440×560, all Spaces |
 | Placement | U | top-right of work area |

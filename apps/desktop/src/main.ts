@@ -1,12 +1,12 @@
 import { app, BrowserWindow, globalShortcut, ipcMain, screen, Menu, nativeImage, shell } from 'electron';
-import { join } from 'node:path';
-import { existsSync, readFileSync, writeFileSync, readdirSync, appendFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { existsSync, readFileSync, writeFileSync, readdirSync, appendFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { spawn, execFile } from 'node:child_process';
-import { DevxEvent } from '@devxdie/shared';
-import { createRuntime, type Runtime } from '@devxdie/mcp-server';
-import { SYSTEM_PROMPT } from '@devxdie/agent-orchestrator';
-import { VoiceEngine, Speaker, nativeVoiceSpawner, UtteranceRouter, type Spawner } from '@devxdie/audio-engine';
-import { matchFastPath, isStopCommand } from '@devxdie/agent-orchestrator';
+import { DevxEvent } from '@devxsky/shared';
+import { createRuntime, type Runtime } from '@devxsky/mcp-server';
+import { SYSTEM_PROMPT } from '@devxsky/agent-orchestrator';
+import { VoiceEngine, Speaker, nativeVoiceSpawner, UtteranceRouter, type Spawner } from '@devxsky/audio-engine';
+import { matchFastPath, isStopCommand } from '@devxsky/agent-orchestrator';
 import { PANE_URLS, PillFeed, DispatchGuard, classifyVoiceError, restartDelay, isPermissionIssue, routeLabel, type VoiceIssue } from './voice-ui';
 import { isMuteCommand, matchWake, isSleepCommand } from './voice-ui';
 import { Schemas, DEFAULT_SETTINGS, EFFORT, type Settings, type PermStatus } from './shared/ipc';
@@ -95,7 +95,12 @@ function openSettings() {
 }
 
 // ---------------- settings / permissions ----------------
-function loadSettings() { try { S.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(readFileSync(settingsFile(), 'utf8')) }; } catch { S.settings = { ...DEFAULT_SETTINGS }; }
+// Renamed from DevXDie: carry the old settings (pill position, wake name, language…) over on first launch.
+function migrateOldSettings() {
+  const now = settingsFile(), old = join(app.getPath('appData'), '@devxdie', 'desktop', 'settings.json');
+  try { if (!existsSync(now) && existsSync(old)) { mkdirSync(dirname(now), { recursive: true }); copyFileSync(old, now); } } catch { /* start fresh */ }
+}
+function loadSettings() { migrateOldSettings(); try { S.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(readFileSync(settingsFile(), 'utf8')) }; } catch { S.settings = { ...DEFAULT_SETTINGS }; }
   if (S.settings.silenceSec === 0.7) S.settings.silenceSec = 1.0; }   // old default cut sentences at natural pauses
 function saveSettings() { writeFileSync(settingsFile(), JSON.stringify(S.settings), { mode: 0o600 }); }
 function applySettings() { S.speaker.enabled = S.settings.speakReplies; void S.rt?.ctl.native.call('set_speed', { speed: S.settings.cursorSpeed }).catch(() => {}); if (S.rt) (S.rt.approvals as unknown as { timeoutMs: number }).timeoutMs = S.settings.approvalTimeoutSec * 1000; }
@@ -354,11 +359,11 @@ function registerIpc() {
 }
 
 // ---------------- boot ----------------
-// DEVX_LOG also writes to /tmp/devx-app.log, so the log survives "Restart DevXDie" (a relaunch loses the terminal).
+// DEVX_LOG also writes to /tmp/devx-app.log, so the log survives "Restart DevXSky" (a relaunch loses the terminal).
 if (process.env.DEVX_LOG) { const orig = console.log.bind(console); console.log = (...a: unknown[]) => { orig(...a); try { appendFileSync('/tmp/devx-app.log', a.map(String).join(' ') + '\n'); } catch { /* */ } }; }
-// One DevXDie at a time: the packaged app and `npm run desktop` share the same profile, so a second launch hands over to
+// One DevXSky at a time: the packaged app and `npm run desktop` share the same profile, so a second launch hands over to
 // the copy already running (which opens its pill) and quits. Test runs keep their own instance.
-if (!process.env.DEVX_SMOKE && !process.env.DEVX_E2E && !app.requestSingleInstanceLock()) { console.log('[boot] DevXDie is already running — showing it'); app.exit(0); }
+if (!process.env.DEVX_SMOKE && !process.env.DEVX_E2E && !app.requestSingleInstanceLock()) { console.log('[boot] DevXSky is already running — showing it'); app.exit(0); }
 app.on('second-instance', () => { if (S.pill) startSession(); });
 app.whenReady().then(async () => {
   loadSettings();

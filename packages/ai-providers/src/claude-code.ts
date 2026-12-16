@@ -3,11 +3,11 @@ import { createInterface } from 'node:readline';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Emitter } from '@devxdie/shared';
+import { Emitter } from '@devxsky/shared';
 import type { AgentProvider, ProviderCapabilities, ProviderEvent, ProviderStartOptions } from './index.js';
 import { UnsupportedCapability } from './index.js';
 
-/** Tools Claude Code may NOT use: DevXDie is the only hands. */
+/** Tools Claude Code may NOT use: DevXSky is the only hands. */
 export const DENY_BUILTIN = ['Bash', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'WebFetch', 'WebSearch', 'Read', 'Glob', 'Grep', 'Task', 'Agent', 'TodoWrite'];
 
 export interface ClaudeCodeOptions { bin?: string; model?: string; extraArgs?: string[]; /** default true: background warm-up turn + standby process */ warmup?: boolean }
@@ -15,7 +15,7 @@ export interface ClaudeCodeOptions { bin?: string; model?: string; extraArgs?: s
 /**
  * Drives the user's local Claude Code CLI as the agent brain, headless, over stream-json.
  * Claude Code has no live audio/video: voice is transcribed locally before sendText; vision is via
- * screenshots returned by DevXDie's MCP `screenshot`/action tools.
+ * screenshots returned by DevXSky's MCP `screenshot`/action tools.
  */
 export class ClaudeCodeProvider implements AgentProvider {
   readonly id = 'claude-code';
@@ -24,18 +24,18 @@ export class ClaudeCodeProvider implements AgentProvider {
   private proc: ChildProcessWithoutNullStreams | null = null;
   private sessionId: string | null = null;
   private opts: ProviderStartOptions | null = null;
-  private tmp = mkdtempSync(join(tmpdir(), 'devxdie-cc-'));
+  private tmp = mkdtempSync(join(tmpdir(), 'devxsky-cc-'));
   private turnOpen = false;
   /** A hidden warm-up turn is running: its output is swallowed (primes the process + prompt cache). */
   private warming = false;
   constructor(private cc: ClaudeCodeOptions = {}) {}
 
   buildArgs(o: ProviderStartOptions): string[] {
-    const mcp = { mcpServers: { devxdie: { type: 'http', url: o.toolHostUrl, headers: { Authorization: `Bearer ${o.toolHostToken}` } } } };
+    const mcp = { mcpServers: { devxsky: { type: 'http', url: o.toolHostUrl, headers: { Authorization: `Bearer ${o.toolHostToken}` } } } };
     const cfg = join(this.tmp, 'mcp.json'); writeFileSync(cfg, JSON.stringify(mcp), { mode: 0o600 });
     const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
       '--mcp-config', cfg, '--strict-mcp-config',
-      '--allowedTools', 'mcp__devxdie__*',
+      '--allowedTools', 'mcp__devxsky__*',
       '--disallowedTools', ...DENY_BUILTIN,
       '--permission-mode', 'default',
       '--append-system-prompt', o.systemPrompt];
@@ -75,7 +75,7 @@ export class ClaudeCodeProvider implements AgentProvider {
       }
       case 'assistant':
         for (const c of m.message?.content ?? []) {
-          if (c.type === 'tool_use') this.events.emit({ t: 'tool_use', name: String(c.name).replace(/^mcp__devxdie__/, ''), input: c.input });
+          if (c.type === 'tool_use') this.events.emit({ t: 'tool_use', name: String(c.name).replace(/^mcp__devxsky__/, ''), input: c.input });
           else if (c.type === 'text' && c.text) this.events.emit({ t: 'text', text: c.text, final: true });
         }
         break;

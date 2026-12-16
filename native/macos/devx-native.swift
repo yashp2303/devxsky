@@ -1,4 +1,4 @@
-// devx-native — DevXDie macOS native daemon.
+// devx-native — DevXSky macOS native daemon.
 // Protocol: newline-delimited JSON on stdin/stdout.
 //   request : {"id":1,"cmd":"click","x":100,"y":200}
 //   response: {"id":1,"ok":true,"data":{...}}  |  {"id":1,"ok":false,"error":"..."}
@@ -15,7 +15,7 @@ import VideoToolbox
 import CoreMedia
 
 // ---- own the privacy permissions ----
-// macOS checks Accessibility and Screen Recording against the "responsible process": the app that started DevXDie
+// macOS checks Accessibility and Screen Recording against the "responsible process": the app that started DevXSky
 // (Warp, Terminal, Orca, Electron…). That made permissions depend on which terminal launched it. Re-launch ourselves
 // with responsibility disclaimed (as devx-voice does), so the grant belongs to this signed helper and holds whatever
 // started it. stdin/stdout are inherited; signals are forwarded; the child exits if the wrapper dies.
@@ -53,7 +53,7 @@ if let p = ProcessInfo.processInfo.environment["DEVX_NATIVE_CHILD"].flatMap({ pi
 
 setvbuf(stdout, nil, _IOLBF, 0)
 // Opt out of App Nap / timer coalescing: stop & takeover detection must stay at ~15 ms even when we are a background process.
-let napToken = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical, .idleSystemSleepDisabled], reason: "DevXDie safety watcher")
+let napToken = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical, .idleSystemSleepDisabled], reason: "DevXSky safety watcher")
 
 func emit(_ obj: [String: Any]) {
     guard let d = try? JSONSerialization.data(withJSONObject: obj, options: []),
@@ -366,7 +366,7 @@ func screenshot(path: String, maxWidth: Int) -> [String: Any] {
 
 
 // ---------- continuous capture (ScreenCaptureKit) ----------
-// A persistent SCStream keeps the latest frame in memory (~10 fps, pre-scaled). DevXDie's own windows
+// A persistent SCStream keeps the latest frame in memory (~10 fps, pre-scaled). DevXSky's own windows
 // (parent Electron process) are excluded from capture, so overlays/pill never enter the model's view.
 final class FrameStream: NSObject, SCStreamOutput, SCStreamDelegate {
     static let shared = FrameStream()

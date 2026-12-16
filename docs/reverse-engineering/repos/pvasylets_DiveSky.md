@@ -1,6 +1,6 @@
 # pvasylets_DiveSky (DiveSky)
 
-Source read-only at `devxdie-research/repos/pvasylets_DiveSky`. Tags: VERIFIED = source seen, INFERRED, UNKNOWN.
+Source read-only at `devxsky-research/repos/pvasylets_DiveSky`. Tags: VERIFIED = source seen, INFERRED, UNKNOWN.
 Paths relative to `Sources/`. ~4,000 lines of Swift (App ~2,900, Core ~900). Its own `docs/architecture.md` names OpenDive as the reference and says it is a different design.
 
 ## 1. Language, framework, dependencies, licence

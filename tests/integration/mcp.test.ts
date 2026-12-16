@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { build } from '../fixtures/harness';
-import { ToolHost } from '@devxdie/mcp-server';
+import { ToolHost } from '@devxsky/mcp-server';
 
 describe('MCP tool host (what Claude Code connects to)', () => {
   it('rejects unauthenticated requests', async () => {

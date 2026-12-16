@@ -1,7 +1,7 @@
-// Headless DevXDie: `npx tsx scripts/devxdie-cli.ts "open Calculator and compute 12*7"`
+// Headless DevXSky: `npx tsx scripts/devxsky-cli.ts "open Calculator and compute 12*7"`
 import { createInterface } from 'node:readline';
 import { createRuntime } from '../packages/mcp-server/src/runtime.ts';
-const task = process.argv.slice(2).join(' '); if (!task) { console.error('usage: devxdie-cli "<task>"'); process.exit(2); }
+const task = process.argv.slice(2).join(' '); if (!task) { console.error('usage: devxsky-cli "<task>"'); process.exit(2); }
 const rt = await createRuntime({ nativeBin: new URL('../.build/devx-native', import.meta.url).pathname });
 rt.ctl.native.events.on(e => { if (e.event === "takeover") console.log("[native-takeover]", JSON.stringify(e)); });
 const rl = createInterface({ input: process.stdin, output: process.stdout });

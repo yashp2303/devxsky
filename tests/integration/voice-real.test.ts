@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { spawnSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { matchFastPath, isStopCommand, isPauseCommand } from '@devxdie/agent-orchestrator';
+import { matchFastPath, isStopCommand, isPauseCommand } from '@devxsky/agent-orchestrator';
 
 const BIN = resolve(__dirname, '../../.build/devx-voice');
 function authStatus(): { speech?: string; reason?: string } {

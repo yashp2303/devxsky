@@ -1,8 +1,8 @@
-# Product feature inventory (Skydive → DevXDie)
+# Product feature inventory (Skydive → DevXSky)
 
 Status: ✅ implemented & tested · 🟡 partial · ⛔ unsupported (reason) · Evidence IDs refer to `verified-inferred-unknown.md`.
 
-| ID | Skydive feature (evidence) | DevXDie | Where | Confidence of match |
+| ID | Skydive feature (evidence) | DevXSky | Where | Confidence of match |
 |---|---|---|---|---|
 | F-01 | Entry: sidebar icon, Dock icon, shortcut (V) | ✅ Dock icon+menu, panel, ⌘⇧Space | `apps/desktop/src/main.ts` | High (shortcut chosen by us; Skydive's is U) |
 | F-04 | Voice ↔ text in one session (V) | 🟡 both work; voice **live-untested** (Speech permission not granted) | `audio-engine`, `panel.ts` | Medium |
@@ -21,6 +21,6 @@ Status: ✅ implemented & tested · 🟡 partial · ⛔ unsupported (reason) · 
 | F-24 | Mouse speed setting (V, future) | ✅ instant / fast / smooth | Settings, `set_speed` | n/a |
 | — | Pause/resume, mid-task instruction update | ✅ | `orchestrator.ts` | n/a |
 | — | Windows/Linux | ⛔ macOS only (native layer is Swift) | — | — |
-| — | Instant voice commands without a model (DiveSky-style router) | ✅ apps, websites (Gmail, YouTube, any .com), searches, tabs, keys, scroll, click-by-label; ~160 ms last word → action | `fastpath.ts` | DevXDie addition |
+| — | Instant voice commands without a model (DiveSky-style router) | ✅ apps, websites (Gmail, YouTube, any .com), searches, tabs, keys, scroll, click-by-label; ~160 ms last word → action | `fastpath.ts` | DevXSky addition |
 | — | Pill UI “Control computer” + waveform + white stop, cursor-following pause button | ✅ modelled on the user-supplied reference screenshot | `pill.html`, `pause.html` | High (visual, from reference) |
 | — | First-run permission onboarding | ✅ Screen Recording, Accessibility, Microphone, Speech, Claude Code check | `onboarding.html` | n/a |

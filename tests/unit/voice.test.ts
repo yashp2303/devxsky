@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { spawn } from 'node:child_process';
 import { vi } from 'vitest';
-import { VoiceEngine, Speaker, UtteranceRouter, isPartialStop, looksUnfinished } from '@devxdie/audio-engine';
-import { matchFastPath, isStopCommand } from '@devxdie/agent-orchestrator';
+import { VoiceEngine, Speaker, UtteranceRouter, isPartialStop, looksUnfinished } from '@devxsky/audio-engine';
+import { matchFastPath, isStopCommand } from '@devxsky/agent-orchestrator';
 
 // A fake helper that speaks the devx-voice JSON-lines protocol.
 const fake = (lines: string[], exitAfter = true) => () => spawn(process.execPath, ['-e',
@@ -118,7 +118,7 @@ describe('Claude tasks wait for the whole sentence (live mic finding)', () => {
   it.each(['open gmail', 'reply to the last email from John', 'what is on my screen'])('"%s" looks finished', t => expect(looksUnfinished(t)).toBe(false));
 });
 
-import { clauses } from '@devxdie/audio-engine';
+import { clauses } from '@devxsky/audio-engine';
 describe('step-by-step while speaking (instant steps fire before the sentence ends)', () => {
   const mk = () => { const h = { dispatch: vi.fn(), update: vi.fn(), stop: vi.fn() };
     return { h, r: new UtteranceRouter({ stableMs: 60, modelStableMs: 60, minWords: 3, isFast: t => matchFastPath(t) !== null, isStop: isStopCommand, enabled: true }, h) }; };
