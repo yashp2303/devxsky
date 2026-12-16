@@ -137,7 +137,7 @@ Dock icon → right-click → **Settings…**
 
 | Setting | Default | Notes |
 |---|---|---|
-| Model | default | *default* follows Speed: Fastest → Claude Haiku, Balanced → Claude Sonnet, Careful → your Claude Code default. Or pick one. |
+| Model | Auto | also in the setup window under *Claude Code*. *Auto* follows Speed: Fastest → Haiku 5.5, Balanced → Sonnet 5.5, Careful → your Claude Code default. Or pick Haiku 5.5, Sonnet 5.5, Opus 5.5 or Fable 5.2 (Fable needs access on your Claude plan). Changing it reconnects Claude Code. |
 | Speed | Fastest | also sets Claude Code `--effort` (low / medium / high) |
 | Act while I'm still speaking | on | fire simple commands before you finish |
 | Cursor speed | fast | instant / fast / smooth (visible glide) |

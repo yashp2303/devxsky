@@ -19,6 +19,7 @@ function paint(p: PermStatus) {
     if (b) { b.textContent = pending.has(k) ? 'Waiting…' : ok[k] ? 'Allowed' : blocked ? 'Open Settings' : 'Allow'; (b as HTMLButtonElement).disabled = ok[k]! || pending.has(k); }
   }
   document.getElementById('cv')!.textContent = p.claude ? `Connected · ${p.claude}` : 'Not found — install Claude Code and sign in (`claude`)';
+  (document.getElementById('mrow') as HTMLElement).style.display = p.claude ? 'block' : 'none';   // pick the model once Claude is connected
   const ready = ok.screen && ok.accessibility && ok.claude;
   (document.getElementById('go') as HTMLButtonElement).disabled = !ready;
   document.getElementById('hint')!.textContent = ready ? (ok.microphone && ok.speech ? 'All set.' : 'Voice is optional — you can type instead.') : 'Screen Recording, Accessibility and Claude Code are required.';
@@ -70,3 +71,8 @@ allBtn.onclick = async () => {
     else stepEl.textContent = skipped.length ? `Still off: ${skipped.map(k => LABEL[k]).join(', ')}. Click Allow all to try again.` : (!p.claude ? 'Install Claude Code and sign in (`claude`), then click Start.' : '');
   } finally { if (allBtn.textContent === 'Allow all') { allBtn.disabled = false; running = false; } }
 };
+
+// ---- model picker (same setting as Settings → Model; changing it reconnects Claude Code) ----
+const modelSel = document.getElementById('model') as HTMLSelectElement;
+void devx.getSettings().then(st => { modelSel.value = st.model; });
+modelSel.addEventListener('change', () => { void devx.setSettings({ model: modelSel.value as 'default' | 'sonnet' | 'opus' | 'haiku' | 'fable' }); });
