@@ -71,6 +71,8 @@ export function normalize(t: string): string {
   s = s.replace(LEAD, '').replace(/[,;:\s]+$/, '').replace(TRAIL, '').replace(/[,;:\s]+$/, '');
   if (LEAD_VERB_FIX.test(s) && !/^(?:bring|pull) up /.test(s)) s = s.replace(LEAD_VERB_FIX, 'open');
   for (const [re, to] of ASR_FIXES) s = s.replace(re, to);
+  // recognizer partials sometimes repeat the verb or trail a filler ("open slack open", "open slack now please")
+  if (/^(?:open|launch|start|go to|switch to) \S/.test(s)) s = s.replace(/(?: (?:open|launch|start|please|now|right now|for me))+$/, '');
   return s.replace(/\s+/g, ' ').trim();
 }
 

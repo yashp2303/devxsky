@@ -199,3 +199,8 @@ describe('articles after open (live finding: "Open a Slack" went to Claude)', ()
   it('"open a new tab" is still the shortcut', () => expect(matchFastPath('open a new tab')?.steps[0]?.args.combo).toBe('cmd+t'));
   it('"open a gmail" → site', () => expect(matchFastPath('open a gmail')?.steps[0]?.kind).toBe('open_url'));
 });
+
+describe('trailing repeated verb / filler (live finding: "Open Slack open")', () => {
+  it.each([['Open Slack open', 'Slack'], ['open slack now please', 'Slack'], ['launch notes launch', 'Notes']])('%s → open_app %s', (t, app) => expect(matchFastPath(t)?.steps[0]).toEqual({ kind: 'open_app', args: { name: app } }));
+  it('"open" alone is still not an app', () => expect(matchFastPath('open open')).toBeNull());
+});
