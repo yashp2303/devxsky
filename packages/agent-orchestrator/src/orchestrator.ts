@@ -1,11 +1,11 @@
-import { CancellationToken, DevxEvent, Emitter, TERMINAL_STATES, TRANSITIONS, TaskState, now } from '@devxsky/shared';
-import type { AgentProvider, ProviderEvent } from '@devxsky/ai-providers';
-import type { ApprovalBroker } from '@devxsky/safety';
-import type { ComputerController } from '@devxsky/computer-control';
+import { CancellationToken, DevxEvent, Emitter, TERMINAL_STATES, TRANSITIONS, TaskState, now } from '@visionsky/shared';
+import type { AgentProvider, ProviderEvent } from '@visionsky/ai-providers';
+import type { ApprovalBroker } from '@visionsky/safety';
+import type { ComputerController } from '@visionsky/computer-control';
 import type { ActionExecutor } from './executor.js';
 import { matchFastPath, isStopCommand, isPauseCommand } from './fastpath.js';
 
-export const SYSTEM_PROMPT = `You are DevXSky, an agent that operates the user's Mac by using the devxsky tools (screenshot, read_ui, click, type_text, press_key, scroll, drag, open_app, annotate...). You have NO other tools.
+export const SYSTEM_PROMPT = `You are VisionSky, an agent that operates the user's Mac by using the visionsky tools (screenshot, read_ui, click, type_text, press_key, scroll, drag, open_app, annotate...). You have NO other tools.
 Rules:
 - The user may speak or type in any language (Hindi, Hinglish, Gujarati, Spanish…), and voice transcripts can contain mis-heard words. Work out what they mean and do it; reply briefly in the language they used.
 - The current screen is attached to each new task; do NOT take another screenshot unless you need a newer view. All coordinates are in the screenshot's pixel space.

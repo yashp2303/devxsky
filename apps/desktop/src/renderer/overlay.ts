@@ -5,7 +5,7 @@ const cv = document.getElementById('c') as HTMLCanvasElement, g = cv.getContext(
 const cap = document.getElementById('cap')!, badge = document.getElementById('badge')!;
 let items = new Map<string, A>(); let color = '#ff3b6b'; const pulses: Array<{ x: number; y: number; t0: number }> = [];
 let capTimer: any, active = false;
-// Agent cursor: the DevXSky mark (glowing blue cloud + dark pointer) glides to each target and bounces on click.
+// Agent cursor: the VisionSky mark (glowing blue cloud + dark pointer) glides to each target and bounces on click.
 // The pointer's tip is the hotspot, so the tip lands exactly on the clicked point.
 const cur = { x: -100, y: -100, fx: -100, fy: -100, tx: -100, ty: -100, t0: 0, dur: 160, clickAt: 0, visible: false, lastAt: 0 };
 function moveCursor(x: number, y: number, click: boolean) {
@@ -78,5 +78,5 @@ devx.onEvent((e: any) => {
     else if (e.annotation?.id) items.delete(e.annotation.id); else { items.clear(); cap.style.display = 'none'; }
   } else if (e.t === 'cursor') { const click = e.kind !== 'move'; moveCursor(e.x, e.y, click); if (click) pulses.push({ x: e.x, y: e.y, t0: performance.now() + cur.dur }); }
   else if (e.t === 'settings') color = e.settings.overlayColor;
-  else if (e.t === 'state') { active = !['IDLE', 'COMPLETED', 'FAILED', 'CANCELLED'].includes(e.state); if (!active) cur.lastAt = performance.now(); badge.style.display = active ? 'block' : 'none'; badge.textContent = e.state === 'WAITING_FOR_APPROVAL' ? '⏸ Waiting for your approval' : e.state === 'INTERRUPTED' ? '✋ You have control' : 'DevXSky is controlling your Mac · move the mouse or double-tap Esc to stop'; }
+  else if (e.t === 'state') { active = !['IDLE', 'COMPLETED', 'FAILED', 'CANCELLED'].includes(e.state); if (!active) cur.lastAt = performance.now(); badge.style.display = active ? 'block' : 'none'; badge.textContent = e.state === 'WAITING_FOR_APPROVAL' ? '⏸ Waiting for your approval' : e.state === 'INTERRUPTED' ? '✋ You have control' : 'VisionSky is controlling your Mac · move the mouse or double-tap Esc to stop'; }
 });

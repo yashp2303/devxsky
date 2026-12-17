@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Emitter } from '@devxsky/shared';
+import { Emitter } from '@visionsky/shared';
 
 export type NativeEvent = { event: 'takeover'; kind: 'mouse' | 'keyboard'; from?: number[]; to?: number[] } | { event: 'estop' } | { event: 'hotkey'; name: string };
 export class NativeError extends Error {}
@@ -57,7 +57,7 @@ export class ComputerController {
   private shotDir: string;
   private shotSeq = 0;
   constructor(public native: NativeTransport, private maxWidth = 1280) {
-    this.shotDir = join(tmpdir(), 'devxsky-shots'); mkdirSync(this.shotDir, { recursive: true });
+    this.shotDir = join(tmpdir(), 'visionsky-shots'); mkdirSync(this.shotDir, { recursive: true });
   }
   async permissions(): Promise<{ accessibility: boolean; screenRecording: boolean }> { return this.native.call('permissions'); }
   async requestPermissions(): Promise<{ accessibility: boolean; screenRecording: boolean }> { return this.native.call('request_permissions'); }

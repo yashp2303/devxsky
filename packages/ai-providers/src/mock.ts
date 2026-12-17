@@ -1,10 +1,10 @@
-import { Emitter } from '@devxsky/shared';
+import { Emitter } from '@visionsky/shared';
 import type { AgentProvider, ProviderCapabilities, ProviderEvent, ProviderStartOptions } from './index.js';
 import { UnsupportedCapability } from './index.js';
 
 export interface MockApi {
   say(text: string, final?: boolean): void;
-  /** Invoke a DevXSky tool (goes through the real executor + safety path). */
+  /** Invoke a VisionSky tool (goes through the real executor + safety path). */
   tool(name: string, input: Record<string, unknown>): Promise<unknown>;
   /** Resolves with the next steering message sent mid-task, or null if aborted. */
   nextMessage(): Promise<string | null>;

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { build, until } from '../fixtures/harness';
 import { FakeNative } from '../fixtures/fake-native';
-import { ClaudeCodeProvider } from '@devxsky/ai-providers';
-import { TOOLS } from '@devxsky/agent-orchestrator';
+import { ClaudeCodeProvider } from '@visionsky/ai-providers';
+import { TOOLS } from '@visionsky/agent-orchestrator';
 
 describe('speed features', () => {
   it('new task carries the current screen + frontmost app (saves a model round-trip)', async () => {
@@ -41,7 +41,7 @@ describe('speed features', () => {
   it('Claude Code args: effort, MCP-only tools, built-ins denied, image blocks in user message', () => {
     const p = new ClaudeCodeProvider(); const a = p.buildArgs({ toolHostUrl: 'http://127.0.0.1:1/mcp', toolHostToken: 't', systemPrompt: 's', effort: 'low' });
     expect(a.join(' ')).toContain('--effort low'); expect(a).toContain('--strict-mcp-config');
-    expect(a[a.indexOf('--allowedTools') + 1]).toBe('mcp__devxsky__*'); expect(a).toContain('Bash');
+    expect(a[a.indexOf('--allowedTools') + 1]).toBe('mcp__visionsky__*'); expect(a).toContain('Bash');
   });
 });
 

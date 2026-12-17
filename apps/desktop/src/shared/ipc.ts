@@ -27,7 +27,7 @@ export type Settings = {
   model: 'default' | 'sonnet' | 'opus' | 'haiku' | 'fable'; speed: 'fastest' | 'balanced' | 'careful';
   speakReplies: boolean; autoListen: boolean; overlayColor: string; approvalTimeoutSec: number; askBeforeSensitive: boolean; vocabulary: string; voiceServer: boolean; wakeWord: boolean; wakeName: string; voiceLanguage: string; /** where the user last dragged the pill (top-left, screen points) */ pillPos?: { x: number; y: number }; silenceSec: number; onboarded: boolean; actWhileSpeaking: boolean; cursorSpeed: 'instant' | 'fast' | 'smooth';
 };
-export const DEFAULT_SETTINGS: Settings = { model: 'default', speed: 'fastest', speakReplies: false, autoListen: true, overlayColor: '#ffffff', approvalTimeoutSec: 30, askBeforeSensitive: false, vocabulary: '', voiceServer: false, wakeWord: true, wakeName: 'Yash', voiceLanguage: 'auto', silenceSec: 1.0, onboarded: false, actWhileSpeaking: true, cursorSpeed: 'fast' };
+export const DEFAULT_SETTINGS: Settings = { model: 'default', speed: 'fastest', speakReplies: false, autoListen: true, overlayColor: '#ffffff', approvalTimeoutSec: 30, askBeforeSensitive: false, vocabulary: '', voiceServer: false, wakeWord: true, wakeName: 'Vision', voiceLanguage: 'auto', silenceSec: 1.0, onboarded: false, actWhileSpeaking: true, cursorSpeed: 'fast' };
 export const EFFORT = { fastest: 'low', balanced: 'medium', careful: 'high' } as const;
 
 export type PermStatus = { screen: boolean; accessibility: boolean; microphone: string; speech: string; claude: string | null };

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { matchFastPath, isStopCommand, isPauseCommand, findElement } from '@devxsky/agent-orchestrator';
-import { UtteranceRouter } from '@devxsky/audio-engine';
+import { matchFastPath, isStopCommand, isPauseCommand, findElement } from '@visionsky/agent-orchestrator';
+import { UtteranceRouter } from '@visionsky/audio-engine';
 
 describe('fast path router (instant commands, no model)', () => {
   const k = (t: string) => matchFastPath(t)?.steps[0];
@@ -69,7 +69,7 @@ describe('web voice commands (instant)', () => {
 });
 describe('safety for open_url', () => {
   it('blocks non-http schemes', async () => {
-    const { classify } = await import('@devxsky/safety');
+    const { classify } = await import('@visionsky/safety');
     expect(classify({ kind: 'open_url', args: { url: 'file:///etc/passwd' } }, {}).risk).toBe('blocked');
     expect(classify({ kind: 'open_url', args: { url: 'javascript:alert(1)' } }, {}).risk).toBe('blocked');
     expect(classify({ kind: 'open_url', args: { url: 'https://mail.google.com' } }, {}).risk).toBe('safe');
@@ -100,7 +100,7 @@ describe('router reset / staleness (regression: stale early dispatch swallowed t
 });
 
 // ───────── W2: ASR-variant tolerance (table-driven) ─────────
-import { normalize } from '@devxsky/agent-orchestrator';
+import { normalize } from '@visionsky/agent-orchestrator';
 const sig = (t: string): string | null => { const p = matchFastPath(t); if (!p) return null; return p.steps.map(s => s.kind === 'open_url' ? `url:${s.args.url}` : `${s.kind}:${JSON.stringify(s.args)}`).join(' | '); };
 const GMAIL = 'url:https://mail.google.com', YT = 'url:https://www.youtube.com';
 

@@ -1,10 +1,10 @@
-# DevXSky
+# VisionSky
 
-**A voice-and-text AI agent that controls your Mac.** Say **"Hey Yash"** (or press **Fn + Option**), say what you want ("open Gmail", "send Alex a good-morning message in Slack", "in Calculator work out 12 × 7"), and DevXSky does it on your real screen with your real mouse and keyboard, while you watch a small floating pill and a cursor marker.
+**A voice-and-text AI agent that controls your Mac.** Say **"Hey Vision"** (or press **Fn + Option**), say what you want ("open Gmail", "send Alex a good-morning message in Slack", "in Calculator work out 12 × 7"), and VisionSky does it on your real screen with your real mouse and keyboard, while you watch a small floating pill and a cursor marker.
 
-**[⬇ Download DevXSky for Mac (Apple silicon)](https://github.com/yashp2303/devxsky/releases/latest/download/DevXSky-1.0.0-arm64.dmg)** — open the `.dmg`, drag DevXSky to Applications, right-click → Open the first time. Or: `brew install --cask yashp2303/tap/devxsky`. Needs [Claude Code](https://docs.claude.com/en/docs/claude-code) installed and logged in. [All releases](https://github.com/yashp2303/devxsky/releases)
+**[⬇ Download VisionSky for Mac (Apple silicon)](https://github.com/yashp2303/visionsky/releases/latest/download/VisionSky-1.0.0-arm64.dmg)** — open the `.dmg`, drag VisionSky to Applications, right-click → Open the first time. Or: `brew install --cask yashp2303/tap/visionsky`. Needs [Claude Code](https://docs.claude.com/en/docs/claude-code) installed and logged in. [All releases](https://github.com/yashp2303/visionsky/releases)
 
-The model behind it is your own **Claude Code** install, running headless. DevXSky gives it eyes (screenshots and the accessibility tree) and hands (mouse, keyboard, apps, URLs) through a local MCP tool server. Simple commands skip the model entirely and run in about 150 ms.
+The model behind it is your own **Claude Code** install, running headless. VisionSky gives it eyes (screenshots and the accessibility tree) and hands (mouse, keyboard, apps, URLs) through a local MCP tool server. Simple commands skip the model entirely and run in about 150 ms.
 
 > An independent open-source project inspired by the publicly described behaviour of voice "computer control" assistants. Not affiliated with, endorsed by or derived from OpenAI or Anthropic code. See [`docs/reverse-engineering/`](docs/reverse-engineering/) for what was studied and how (public material only).
 
@@ -34,14 +34,14 @@ The model behind it is your own **Claude Code** install, running headless. DevXS
 |---|---|
 | **Floating pill** | 420×64 pill, bottom-centre at first. Drag it from anywhere on it to any side or screen and it reopens there: "Control computer", a live waveform, a mic (mute) button and a white stop button. It shows what it hears as you speak, then what it is doing. |
 | **Voice, always on** | Opens the mic when a session starts. On-device Apple speech recognition in your Mac's language (e.g. `en-IN`). Acts *while* you speak: simple commands fire about 150 ms after your last word. |
-| **Wake word** | Say **"Hey Yash"** to open DevXSky, as with "Hey Siri"; **"Hey Yash, open Slack"** opens it and runs the command; **"Bye Yash"** closes it. The name can be changed in Settings. Listening for it runs on the Mac and stops while muted. |
+| **Wake word** | Say **"Hey Vision"** to open VisionSky, as with "Hey Siri"; **"Hey Vision, open Slack"** opens it and runs the command; **"Bye Vision"** closes it. The name can be changed in Settings. Listening for it runs on the Mac and stops while muted. |
 | **Step by step while you speak** | A sentence like *"WhatsApp open karo aur usme Rahul ka chat kholo"* runs the instant step (open WhatsApp) the moment you say "aur" / "and" / "then", while you keep talking. Claude gets the rest, told what is already done. |
 | **Any language** | Type in any language. Speak English (on-device), Hindi / Hinglish or about 15 other languages (Apple's servers). Claude replies in the language you used. Hinglish instant commands: "WhatsApp open karo", "naya tab kholo", "neeche scroll karo", "wapas jao"; "रुको" / "बस" stop. |
 | **Text** | Click the pill and type an instruction instead. |
 | **Computer control** | Click, double/right-click, drag, scroll, type, keyboard shortcuts, click-by-label (accessibility), open apps, open URLs (in the current browser tab), batches of steps. |
 | **Cursor marker** | A blue cloud with a pointer glides to every click target and bounces on click. Its tip is the click point. |
 | **Interrupt any time** | Say "stop", press **Esc twice**, click stop, or take the mouse or keyboard. |
-| **Hotkeys** | **"Hey Yash"** / **Fn + Option** open or close a session. **⌘⇧Space** does the same. **⌘⇧M** mutes or unmutes the mic. |
+| **Hotkeys** | **"Hey Vision"** / **Fn + Option** open or close a session. **⌘⇧Space** does the same. **⌘⇧M** mutes or unmutes the mic. |
 | **Safety** | Password managers and Keychain are blocked. Non-web URLs are blocked. Every action goes to a local audit log. Optional "ask before sending / deleting / buying" prompts. |
 
 ## Requirements
@@ -49,25 +49,25 @@ The model behind it is your own **Claude Code** install, running headless. DevXS
 - **macOS 13 Ventura or newer**, Apple silicon or Intel. Developed and tested on macOS 27 (Apple silicon).
 - **Node.js 20+** and npm.
 - **Xcode Command Line Tools** (for `swiftc`): `xcode-select --install`.
-- **Claude Code** installed and logged in: `claude --version` must work in Terminal. DevXSky uses your Claude Code subscription or plan. No API key is stored in this project.
+- **Claude Code** installed and logged in: `claude --version` must work in Terminal. VisionSky uses your Claude Code subscription or plan. No API key is stored in this project.
 
 ## Install and run
 
 **With Homebrew (one command):**
 
 ```bash
-brew install --cask yashp2303/tap/devxsky
+brew install --cask yashp2303/tap/visionsky
 ```
 
-Update later with `brew upgrade --cask devxsky`, remove with `brew uninstall --cask devxsky`.
+Update later with `brew upgrade --cask visionsky`, remove with `brew uninstall --cask visionsky`.
 
-**Or** download the `.dmg` from [Releases](https://github.com/yashp2303/devxsky/releases/latest), drag **DevXSky** into Applications, right-click → **Open** once. If macOS says it is damaged: `xattr -dr com.apple.quarantine /Applications/DevXSky.app`.
+**Or** download the `.dmg` from [Releases](https://github.com/yashp2303/visionsky/releases/latest), drag **VisionSky** into Applications, right-click → **Open** once. If macOS says it is damaged: `xattr -dr com.apple.quarantine /Applications/VisionSky.app`.
 
 **From source:**
 
 ```bash
-git clone https://github.com/yashp2303/devxsky.git
-cd devxsky
+git clone https://github.com/yashp2303/visionsky.git
+cd visionsky
 npm install
 
 # optional but recommended: a stable local signing identity, so macOS keeps your
@@ -82,22 +82,22 @@ Build a standalone `.app` (signed with the local identity if present, otherwise 
 
 ```bash
 bash scripts/package-mac.sh
-open release/DevXSky-darwin-arm64/DevXSky.app
+open release/VisionSky-darwin-arm64/VisionSky.app
 ```
 
-Running in the background is required for **Fn + Option** to work, because the hotkey is watched by DevXSky itself. Add the `.app` to *System Settings → General → Login Items* to have it always available.
+Running in the background is required for **Fn + Option** to work, because the hotkey is watched by VisionSky itself. Add the `.app` to *System Settings → General → Login Items* to have it always available.
 
 ## Sharing it with others
 
-DevXSky is a desktop app, not a website: there is no server to host. Each person runs it on their own Mac, and it uses **their own** Claude Code login, so you never pay for anyone else's usage.
+VisionSky is a desktop app, not a website: there is no server to host. Each person runs it on their own Mac, and it uses **their own** Claude Code login, so you never pay for anyone else's usage.
 
 - **Free download page:** attach the zipped `.app` to a [GitHub Release](https://docs.github.com/repositories/releasing-projects-on-github). People download, unzip and open it.
-- **Without an Apple Developer ID ($99/year)** macOS warns that the app is from an unidentified developer. Users right-click → **Open** once, or run `xattr -dr com.apple.quarantine DevXSky.app`. With a Developer ID you can sign and notarize so it opens with no warning.
+- **Without an Apple Developer ID ($99/year)** macOS warns that the app is from an unidentified developer. Users right-click → **Open** once, or run `xattr -dr com.apple.quarantine VisionSky.app`. With a Developer ID you can sign and notarize so it opens with no warning.
 - **Each user still needs:** macOS 13+, Claude Code installed and logged in, and the one-time Allow all permissions.
 
 ## First run: permissions
 
-DevXSky opens a setup window with one **Allow all** button. It asks for each of the four macOS permissions in turn: it shows the system prompt or opens the exact Settings page, waits until you turn the switch on, moves on by itself, and starts DevXSky when everything is on. macOS never lets an app turn these switches on itself, so you flip two of them by hand (Accessibility and Screen Recording) — once.
+VisionSky opens a setup window with one **Allow all** button. It asks for each of the four macOS permissions in turn: it shows the system prompt or opens the exact Settings page, waits until you turn the switch on, moves on by itself, and starts VisionSky when everything is on. macOS never lets an app turn these switches on itself, so you flip two of them by hand (Accessibility and Screen Recording) — once.
 
 | Permission | Used for |
 |---|---|
@@ -106,18 +106,18 @@ DevXSky opens a setup window with one **Allow all** button. It asks for each of 
 | **Microphone** | hearing you |
 | **Speech Recognition** | turning speech into text, on-device by default |
 
-Both helpers own their permissions: they re-launch themselves as their own "responsible process", so it does not matter whether DevXSky was started from Warp, Terminal, Orca, an IDE or the Dock.
+Both helpers own their permissions: they re-launch themselves as their own "responsible process", so it does not matter whether VisionSky was started from Warp, Terminal, Orca, an IDE or the Dock.
 
 - **Accessibility** and **Screen Recording** are listed as **devx-native**.
 - **Microphone** and **Speech Recognition** are listed as **devx-voice** / DevXVoice.
 
-Screen Recording only takes effect in a new process; the setup window offers **Restart DevXSky** for that step.
+Screen Recording only takes effect in a new process; the setup window offers **Restart VisionSky** for that step.
 
 If you created the signing identity, you grant these **once**. Rebuilding does not reset them.
 
 ## How to use it
 
-1. **Open a session:** say **"Hey Yash"**, or press **Fn + Option** (or ⌘⇧Space, or click the Dock icon). The pill shows the waveform; just talk.
+1. **Open a session:** say **"Hey Vision"**, or press **Fn + Option** (or ⌘⇧Space, or click the Dock icon). The pill shows the waveform; just talk.
 2. **Say a command.** Examples:
 
 | You say | What happens | Path |
@@ -134,9 +134,9 @@ If you created the signing identity, you grant these **once**. Rebuilding does n
 | "WhatsApp open karo aur usme Rahul ka chat kholo" | WhatsApp opens at "aur"; Claude opens the chat | instant + Claude |
 | "हे यश, कैलकुलेटर खोलो" (Voice language: Hindi) | wakes, opens Calculator, replies in Hindi | Claude |
 
-3. **Interrupt:** say "stop", press **Esc Esc**, click the white stop button, or take the mouse or keyboard. Moving the mouse a little without clicking does not stop it: DevXSky carries on after about 1 s of stillness.
+3. **Interrupt:** say "stop", press **Esc Esc**, click the white stop button, or take the mouse or keyboard. Moving the mouse a little without clicking does not stop it: VisionSky carries on after about 1 s of stillness.
 4. **Type instead:** click the pill, type, press Return.
-5. **Close the session:** "Bye Yash", Fn + Option again, or the stop button. DevXSky then waits for "Hey Yash" again.
+5. **Close the session:** "Bye Vision", Fn + Option again, or the stop button. VisionSky then waits for "Hey Vision" again.
 6. **Move the pill:** press anywhere on it and drag; a click without moving still opens typing.
 
 ## Settings
@@ -152,7 +152,7 @@ Dock icon → right-click → **Settings…**
 | Listen automatically | on | open the mic when a session starts |
 | Voice language | Mac language | English runs on the Mac; Hindi / Hinglish, Spanish, Arabic, Chinese… use Apple's servers |
 | Wake word | on | "Hey …" opens, "Bye …" closes |
-| Wake name | Yash | any name; Apple's common mishearings of it are accepted |
+| Wake name | Vision | any name; Apple's common mishearings of it are accepted |
 | Pause before voice is sent | 1.0 s | how long a pause ends a sentence |
 | Names & words I use | empty | e.g. `Priya, Alex, Acme Corp`. Helps the recognizer with names. Installed app names are added automatically. |
 | Higher accuracy (sends audio to Apple) | off | allows Apple's server recognizer instead of on-device |
@@ -216,30 +216,30 @@ sequenceDiagram
 | **Pill, overlay, onboarding, settings** | `apps/desktop/` | Electron 33 windows. Frameless, transparent, always on top, hidden from screenshots (`setContentProtection`), `contextIsolation` on, `nodeIntegration` off, every IPC message validated with zod. |
 | **devx-voice** | `native/macos/devx-voice.swift` | Continuous Apple `SFSpeechRecognizer`: partials per word; a sentence ends after a pause **and** quiet audio; sends Apple's re-scored final; your Mac's language; your vocabulary plus app names as hints; recovers from mic changes and the 1-minute recognizer limit. |
 | **Utterance router** | `packages/audio-engine/` | "Act while speaking": instant commands fire on stable partials; a sentence is split at "and / then / aur / phir / और / ," and each finished instant step fires immediately; Claude gets the rest prefixed "(Already done: …)"; Claude tasks wait for the full sentence (never on dangling fragments like "I want to send"); a leading "stop" in a partial stops immediately. |
-| **Wake word** | `apps/desktop/src/voice-ui.ts`, `main.ts` | While no session is open, a second on-device recognizer listens only for "Hey &lt;name&gt;" (Latin and Devanagari spellings, measured mishearings such as "Play Yash", "Hey, yes"), chimes and opens the session. |
+| **Wake word** | `apps/desktop/src/voice-ui.ts`, `main.ts` | While no session is open, a second on-device recognizer listens only for "Hey &lt;name&gt;" (Latin and Devanagari spellings, measured mishearings such as "Play Vision", "My vision" for "Bye Vision"), chimes and opens the session. |
 | **Fast path** | `packages/agent-orchestrator/src/fastpath.ts` | Matches about 250 everyday commands (sites, apps, shortcuts, scroll, type, search) and tolerates recognizer slips ("g mail", "you tube", "new time" → new tab). Under 0.02 ms per match. |
 | **Orchestrator** | `packages/agent-orchestrator/src/orchestrator.ts` | Task state machine (IDLE → THINKING → EXECUTING → … → COMPLETED / CANCELLED), steering mid-task, stop / pause / takeover, attaches the current screen to each task. |
 | **Claude Code provider** | `packages/ai-providers/src/claude-code.ts` | Runs `claude -p` with stream-json in and out, keeps a warm process, starts a fresh conversation per task. |
-| **ToolHost (MCP)** | `packages/mcp-server/` | Loopback-only streamable-HTTP MCP server, random port, per-session bearer token. Exposes the DevXSky tools to Claude Code. |
+| **ToolHost (MCP)** | `packages/mcp-server/` | Loopback-only streamable-HTTP MCP server, random port, per-session bearer token. Exposes the VisionSky tools to Claude Code. |
 | **ActionExecutor** | `packages/agent-orchestrator/src/executor.ts` | The single choke point for every action: validate → safety → (approve) → execute with timeout and cancel → observe (fresh frame) → audit. |
-| **devx-native** | `native/macos/devx-native.swift` | NDJSON daemon: CGEvent mouse and keys, accessibility tree, ScreenCaptureKit stream (10 fps, excludes DevXSky's own windows), app activation, Esc-Esc / takeover / Fn+Option watcher. |
+| **devx-native** | `native/macos/devx-native.swift` | NDJSON daemon: CGEvent mouse and keys, accessibility tree, ScreenCaptureKit stream (10 fps, excludes VisionSky's own windows), app activation, Esc-Esc / takeover / Fn+Option watcher. |
 | **Safety** | `packages/safety/` | Rule-based risk classifier, prompt-injection wrapping of on-screen text, approval broker, JSONL audit log. |
 
 ### How the model is connected
 
-DevXSky does not call any AI API itself. It starts your installed Claude Code CLI as a child process:
+VisionSky does not call any AI API itself. It starts your installed Claude Code CLI as a child process:
 
 ```text
 claude -p --input-format stream-json --output-format stream-json --verbose --include-partial-messages
        --mcp-config <temp file with the ToolHost URL + token> --strict-mcp-config
-       --allowedTools "mcp__devxsky__*"
+       --allowedTools "mcp__visionsky__*"
        --disallowedTools Bash Edit Write MultiEdit NotebookEdit WebFetch WebSearch Read Glob Grep Task Agent TodoWrite
-       --append-system-prompt <DevXSky instructions>
+       --append-system-prompt <VisionSky instructions>
        --model <chosen> --effort low|medium|high
 ```
 
 - **Authentication** is your Claude Code login. Nothing secret is stored in this repo.
-- **Only DevXSky's tools are allowed.** Claude cannot run shell commands, edit files or browse the web on its own.
+- **Only VisionSky's tools are allowed.** Claude cannot run shell commands, edit files or browse the web on its own.
 - **Input:** each task is one JSON user message containing your words, the current screenshot (JPEG, ≤1280 px) and the frontmost app.
 - **Output:** streamed text and tool calls. The pill text and cursor marker follow the stream live.
 - **Tools Claude sees:** `screenshot`, `read_ui`, `click_element` (by label), `click`, `double_click`, `right_click`, `move`, `drag`, `scroll`, `type_text`, `press_key`, `open_app`, `open_url`, `wait`, `annotate`, `do_actions` (up to 20 steps in one call), `clear_annotations`.
@@ -260,8 +260,8 @@ Claude Code takes no audio or video input. Speech is transcribed locally by Appl
 - **Sensitive** (send / delete / purchase / account changes, destructive terminal commands, ⌘Q, Enter in messaging apps): runs directly by default. Turn on *Ask before sending, deleting, buying* to get Allow / Deny in the pill; no answer counts as Deny.
 - **Prompt-injection defence:** text read from the screen is wrapped and marked untrusted; instructions found on screen are flagged, not obeyed.
 - **Limits:** 80 actions per task; per-action timeouts; Esc-Esc stops everything within milliseconds.
-- **Audit log:** `~/.devxsky/audit.jsonl` (no screenshots; typed text truncated).
-- **Privacy:** speech is on-device by default; screenshots go to the model you chose; DevXSky's own windows are excluded from screenshots.
+- **Audit log:** `~/.visionsky/audit.jsonl` (no screenshots; typed text truncated).
+- **Privacy:** speech is on-device by default; screenshots go to the model you chose; VisionSky's own windows are excluded from screenshots.
 
 More in [`docs/security/security.md`](docs/security/security.md).
 
@@ -317,16 +317,16 @@ docs/                    reverse engineering, architecture, security, testing, p
 
 | Problem | Fix |
 |---|---|
-| Fn + Option does nothing | DevXSky must be running. Start it (`npm run desktop` or the `.app`). |
+| Fn + Option does nothing | VisionSky must be running. Start it (`npm run desktop` or the `.app`). |
 | Voice does nothing | The pill shows a message with a button to the right Settings pane. Check *Privacy & Security → Speech Recognition* and *Microphone*. Run `.build/devx-voice auth` to see the status. |
 | Permissions asked again after every rebuild | Run `bash scripts/make-signing-identity.sh` once, then rebuild. |
 | Build stops with "could not sign" | The keychain is locked or asks for the key: enter your login password and click **Always Allow**, then build again. |
 | Words misheard (names) | Add them in *Settings → Names & words I use*, or turn on *Higher accuracy*. |
 | It stops when I touch the mouse | Small moves are ignored; a click or typing pauses it on purpose. Click the grey pause button to resume. |
 | "claude: command not found" | Install Claude Code and make sure `claude --version` works in Terminal. |
-| Setup window comes back although the switches are on | Turn on **devx-native** (not "DevXSky" / "Electron" / your terminal) in Accessibility and Screen Recording, then click Restart DevXSky. |
-| "Hey Yash" does not open it | Run with `DEVX_LOG=1` and `tail -f /tmp/devx-app.log`; say it and look at the `[wake] final:` line to see how it was heard. Mute (⌘⇧M) also stops wake listening. |
-| Two DevXSky icons in the Dock | Only one copy runs now; a second launch hands over to the first. Rebuild the `.app` if it predates this. |
+| Setup window comes back although the switches are on | Turn on **devx-native** (not "VisionSky" / "Electron" / your terminal) in Accessibility and Screen Recording, then click Restart VisionSky. |
+| "Hey Vision" does not open it | Run with `DEVX_LOG=1` and `tail -f /tmp/devx-app.log`; say it and look at the `[wake] final:` line to see how it was heard. Mute (⌘⇧M) also stops wake listening. |
+| Two VisionSky icons in the Dock | Only one copy runs now; a second launch hands over to the first. Rebuild the `.app` if it predates this. |
 
 ## Limitations
 

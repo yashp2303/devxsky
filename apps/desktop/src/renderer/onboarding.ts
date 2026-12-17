@@ -54,20 +54,20 @@ allBtn.onclick = async () => {
     for (const k of ['microphone', 'speech', 'accessibility', 'screen'] as Kind[]) {
       if (granted(await devx.getPermissions(), k)) continue;
       stepEl.textContent = k === 'accessibility' || k === 'screen'
-        ? `${LABEL[k]}: in the Settings page that opened, turn on "devx-native" (DevXSky's helper).`
+        ? `${LABEL[k]}: in the Settings page that opened, turn on "devx-native" (VisionSky's helper).`
         : `${LABEL[k]}: click Allow in the macOS prompt.`;
       pending.add(k); try { paint(await devx.requestPermission(k)); } finally { pending.delete(k); }
       if (k === 'screen' && !(await waitFor(k, 4000))) {
         // A Screen Recording grant only takes effect in a new process: wait for the switch, then relaunch.
-        stepEl.textContent = 'Screen Recording: turn on "devx-native", then click "Restart DevXSky" (macOS needs a restart for this one).';
-        allBtn.textContent = 'Restart DevXSky'; allBtn.disabled = false;
+        stepEl.textContent = 'Screen Recording: turn on "devx-native", then click "Restart VisionSky" (macOS needs a restart for this one).';
+        allBtn.textContent = 'Restart VisionSky'; allBtn.disabled = false;
         allBtn.onclick = () => { void devx.relaunch(); };
         return;
       }
       if (!(await waitFor(k, 120_000))) skipped.push(k);
     }
     const p = await devx.getPermissions(); paint(p);
-    if (p.screen && p.accessibility && p.claude) { stepEl.textContent = 'All set. Starting DevXSky…'; await sleep(600); void devx.finishOnboarding(); }
+    if (p.screen && p.accessibility && p.claude) { stepEl.textContent = 'All set. Starting VisionSky…'; await sleep(600); void devx.finishOnboarding(); }
     else stepEl.textContent = skipped.length ? `Still off: ${skipped.map(k => LABEL[k]).join(', ')}. Click Allow all to try again.` : (!p.claude ? 'Install Claude Code and sign in (`claude`), then click Start.' : '');
   } finally { if (allBtn.textContent === 'Allow all') { allBtn.disabled = false; running = false; } }
 };

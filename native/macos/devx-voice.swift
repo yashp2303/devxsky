@@ -1,4 +1,4 @@
-// devx-voice — on-device, continuous speech-to-text for DevXSky.
+// devx-voice — on-device, continuous speech-to-text for VisionSky.
 // usage: devx-voice listen | devx-voice file <path> | devx-voice auth | devx-voice request
 // stdout JSON lines: {"event":"ready"} {"event":"level","rms":0.1} {"event":"partial","text":".."} {"event":"final","text":".."} {"event":"error","message":".."}
 // stdin: "stop" ends the session. In `listen` mode the mic stays open for the whole session; every pause
@@ -104,7 +104,7 @@ func begin(_ req: SFSpeechRecognitionRequest) -> Turn {
     if onDevice && rec.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }   // audio never leaves the Mac (DEVX_ONDEVICE=0 allows Apple's servers)
     if #available(macOS 13, *) { req.taskHint = .dictation }
     if #available(macOS 13, *) { req.addsPunctuation = true }
-    // bias the recognizer toward DevXSky's command vocabulary (measured: "tab" heard as "time", "paste" as "beast")
+    // bias the recognizer toward VisionSky's command vocabulary (measured: "tab" heard as "time", "paste" as "beast")
     req.contextualStrings = ["new tab", "close tab", "next tab", "previous tab", "reopen tab", "new window", "close window",
         "paste", "copy", "cut", "undo", "redo", "select all", "scroll down", "scroll up", "go back", "go forward", "reload",
         "stop", "pause", "resume", "open", "search", "Gmail", "YouTube", "Google Docs", "Google Drive", "Safari", "Chrome",

@@ -1,7 +1,7 @@
-import { ActionRequest, CancellationToken, CancelledError, DevxEvent, Emitter, now, sleep } from '@devxsky/shared';
-import { ApprovalBroker, AuditLog, SafetyConfig, classify, defaultSafety, wrapUntrusted } from '@devxsky/safety';
-import type { ComputerController, Shot } from '@devxsky/computer-control';
-import type { OverlayEngine } from '@devxsky/overlay-engine';
+import { ActionRequest, CancellationToken, CancelledError, DevxEvent, Emitter, now, sleep } from '@visionsky/shared';
+import { ApprovalBroker, AuditLog, SafetyConfig, classify, defaultSafety, wrapUntrusted } from '@visionsky/safety';
+import type { ComputerController, Shot } from '@visionsky/computer-control';
+import type { OverlayEngine } from '@visionsky/overlay-engine';
 import { BROWSERS } from './fastpath';
 
 export interface ToolResult { text: string; shot?: Shot; isError?: boolean }

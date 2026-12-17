@@ -1,4 +1,4 @@
-import { Emitter } from '@devxsky/shared';
+import { Emitter } from '@visionsky/shared';
 
 export interface ProviderCapabilities {
   liveAudioInput: boolean;   // can ingest a continuous mic stream natively
@@ -22,7 +22,7 @@ export class UnsupportedCapability extends Error {
 }
 
 export interface ProviderStartOptions {
-  /** MCP HTTP endpoint exposing DevXSky's tools (safety-gated). */
+  /** MCP HTTP endpoint exposing VisionSky's tools (safety-gated). */
   toolHostUrl?: string; toolHostToken?: string;
   systemPrompt: string;
   model?: string;

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ActionKind, ActionRequest } from '@devxsky/shared';
+import type { ActionKind, ActionRequest } from '@visionsky/shared';
 
 const xy = { x: z.number().describe('x in screenshot pixels'), y: z.number().describe('y in screenshot pixels') };
 const intent = z.string().optional().describe('What you are targeting/doing, e.g. "Send button". Used for safety review.');

@@ -20,7 +20,7 @@ const ok = process.platform === 'darwin' && existsSync(root + '.build/devx-nativ
     expect(r.badIpcRejected).toEqual(Array(5).fill('rejected'));
     expect(r.overlayBBoxPts.x0).toBeGreaterThan(215); expect(r.overlayBBoxPts.x0).toBeLessThan(245);
     expect(r.overlayBBoxPts.x1).toBeGreaterThan(695); expect(r.overlayBBoxPts.x1).toBeLessThan(725);
-    // agent cursor on click: the DevXSky mark (blue cloud + dark pointer) is drawn with the pointer tip on the target
+    // agent cursor on click: the VisionSky mark (blue cloud + dark pointer) is drawn with the pointer tip on the target
     expect(r.cursorPixels.blue).toBeGreaterThan(200); expect(r.cursorPixels.dark).toBeGreaterThan(40);
     expect(Math.abs(r.cursorTipPts.x - 700)).toBeLessThan(6); expect(Math.abs(r.cursorTipPts.y - 400)).toBeLessThan(6);
   }, 120_000);

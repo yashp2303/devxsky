@@ -1,6 +1,6 @@
 # zicojiao_opendive (OpenDive)
 
-Source read-only at `devxsky-research/repos/zicojiao_opendive`. Tags: VERIFIED = source seen, INFERRED, UNKNOWN.
+Source read-only at `visionsky-research/repos/zicojiao_opendive`. Tags: VERIFIED = source seen, INFERRED, UNKNOWN.
 Paths below are relative to `Sources/`. ~3,600 lines of Swift in total.
 
 ## 1. Language, framework, dependencies, licence

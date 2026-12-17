@@ -1,4 +1,4 @@
-import { Annotation, DevxEvent, Emitter, now } from '@devxsky/shared';
+import { Annotation, DevxEvent, Emitter, now } from '@visionsky/shared';
 import { randomUUID } from 'node:crypto';
 
 type DistOmit<T, K extends keyof any> = T extends unknown ? Omit<T, K> : never;

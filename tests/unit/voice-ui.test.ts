@@ -134,3 +134,19 @@ describe('wake word in Hindi', () => {
     expect(isSleepCommand('बाय', 'Yash')).toBe(false);
   });
 });
+
+describe('wake word "Vision" (the default)', () => {
+  it('wakes on what the recognizer produced for "Hey Vision"', () => {
+    for (const t of ['Hey Vision', 'Play Vision', 'hey vision.', 'Vision', 'Hi Vision', 'हे विज़न'])
+      expect(matchWake(t, 'Vision'), t).toEqual({ rest: '' });
+    expect(matchWake('Hey Vision open Slack', 'Vision')).toEqual({ rest: 'open slack' });
+    expect(matchWake('Play Vision open Slack', 'Vision')).toEqual({ rest: 'open slack' });
+  });
+  it('never wakes on ordinary sentences with the word "vision"', () => {
+    for (const t of ['my vision is blurry', 'computer vision', 'the vision pro', 'hey there']) expect(matchWake(t, 'Vision'), t).toBeNull();
+  });
+  it('closes on "Bye Vision" and its measured mishearing "My vision"', () => {
+    for (const t of ['Bye Vision', 'My vision', 'goodbye vision.', 'thanks vision']) expect(isSleepCommand(t, 'Vision'), t).toBe(true);
+    for (const t of ['my vision is blurry', 'bye', 'vision']) expect(isSleepCommand(t, 'Vision'), t).toBe(false);
+  });
+});

@@ -1,7 +1,7 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { NativeBridge } from '@devxsky/computer-control';
+import { NativeBridge } from '@visionsky/computer-control';
 
 const BIN = new URL('../../.build/devx-native', import.meta.url).pathname;
 const ok = process.platform === 'darwin' && existsSync(BIN);

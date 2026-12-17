@@ -7,7 +7,7 @@
   <key>CFBundleExecutable</key><string>devx-voice</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>NSMicrophoneUsageDescription</key><string>DevXSky listens to your voice commands through the microphone.</string>
-  <key>NSSpeechRecognitionUsageDescription</key><string>DevXSky turns your spoken commands into text, on this Mac when possible.</string>
+  <key>NSMicrophoneUsageDescription</key><string>VisionSky listens to your voice commands through the microphone.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>VisionSky turns your spoken commands into text, on this Mac when possible.</string>
 </dict>
 </plist>

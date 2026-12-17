@@ -95,11 +95,13 @@ export const isMuteCommand = (t: string): boolean =>
   /^(?:(?:ok|okay|hey|please|devx|dev x)\s+)*(?:mute(?: (?:the |your )?(?:mic|microphone|yourself))?|stop listening|go quiet)(?: please)?$/i
     .test(t.trim().replace(/[.!?,]+$/g, '').replace(/\s+/g, ' '));
 
-// ---- wake word ("Hey Yash") ----
+// ---- wake word ("Hey Vision"; the name is a setting) ----
 // Apple's recognizer often bends a short name: the name itself goes into the recognizer's vocabulary, and these are the
 // spellings it was seen to produce for it. Other names match as typed.
 // "yes": through the Mac's own microphone, "Hey Yash" came back as "Hey, yes" (only ever after a greeting, never alone).
-const NAME_VARIANTS: Record<string, string[]> = { yash: ['yaash', 'yesh', 'yass', 'yas', 'yosh', "yash's", 'yashh', 'yes', 'यश', 'यास', 'येश', 'यश्', 'યશ'] };
+// "Vision": Apple's recognizer heard it cleanly in tests ("Hey Vision"; "Play Vision" is covered by GREET); the
+// variants below are near-misses and the Hindi / Gujarati spellings.
+const NAME_VARIANTS: Record<string, string[]> = { vision: ['visions', 'vishan', 'vishen', 'vizion', 'wision', 'विज़न', 'विजन', 'वीजन', 'વિઝન'], yash: ['yaash', 'yesh', 'yass', 'yas', 'yosh', "yash's", 'yashh', 'yes', 'यश', 'यास', 'येश', 'यश्', 'યશ'] };
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const norm = (t: string) => t.toLowerCase().replace(/[.,!?;:"।॥¿¡、。，！？]/g, ' ').replace(/\s+/g, ' ').trim();
 const names = (name: string) => { const n = norm(name); return n ? [n, ...(NAME_VARIANTS[n] ?? [])].map(esc).join('|') : null; };
@@ -107,7 +109,7 @@ const names = (name: string) => { const n = norm(name); return n ? [n, ...(NAME_
 // "Hey, you, Yash" (Indian-English voice).
 // Hindi recognizer: "हे यश", "हाय यश", "ओके यश", "हेलो यश".
 const GREET = "(?:hey|hi|hay|hai|hello|ok|okay|a|play|pay|हे|है|हाय|हेलो|हैलो|ओके|ए|अरे|નમસ્તે|હે)(?: you)?";
-/** "Hey Yash" / "hey yash, open Slack" → { rest: '' | 'open slack' }; anything else → null. The greeting is required, so
+/** "Hey Vision" / "hey vision, open Slack" → { rest: '' | 'open slack' }; anything else → null. The greeting is required, so
  *  ordinary sentences that merely mention the name never wake it. */
 export function matchWake(text: string, name: string): { rest: string } | null {
   const n = names(name); if (!n) return null;
@@ -118,8 +120,9 @@ export function matchWake(text: string, name: string): { rest: string } | null {
   const m = new RegExp(`(?:^|\\s)${GREET} (?:${n})(?: (.*))?$`).exec(t);
   return m ? { rest: (m[1] ?? '').trim() } : null;
 }
-/** "Bye Yash", "goodbye Yash", "close Yash", "thanks Yash", "that's all Yash" → close the session. Whole utterance only. */
+/** "Bye Vision", "goodbye Vision", "thanks Vision", "that's all Vision" → close the session ("Bye Vision" is
+ *  sometimes heard as "My vision"). Whole utterance only. */
 export function isSleepCommand(text: string, name: string): boolean {
   const n = names(name); if (!n) return false;
-  return new RegExp(`^(?:ok |okay )?(?:bye|by|buy|bye bye|goodbye|good bye|see you|बाय|बाय बाय|अलविदा|धन्यवाद|थैंक यू|शुक्रिया|close|thanks|thank you|that's all|that is all|go to sleep)(?: (?:${n}))$`).test(norm(text));
+  return new RegExp(`^(?:ok |okay )?(?:bye|by|buy|my|bye bye|goodbye|good bye|see you|बाय|बाय बाय|अलविदा|धन्यवाद|थैंक यू|शुक्रिया|close|thanks|thank you|that's all|that is all|go to sleep)(?: (?:${n}))$`).test(norm(text));
 }

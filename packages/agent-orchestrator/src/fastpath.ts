@@ -1,4 +1,4 @@
-import type { ActionRequest } from '@devxsky/shared';
+import type { ActionRequest } from '@visionsky/shared';
 
 /**
  * Deterministic voice/text command router (idea from DiveSky's phrase router): simple, unambiguous commands

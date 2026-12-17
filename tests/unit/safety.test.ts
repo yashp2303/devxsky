@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { classify, wrapUntrusted } from '@devxsky/safety';
+import { classify, wrapUntrusted } from '@visionsky/safety';
 const A = (kind: any, args: any = {}, intent?: string) => ({ kind, args, intent });
 describe('classify', () => {
   it('click on Send/Delete/Buy buttons is sensitive (by AX label)', () => {

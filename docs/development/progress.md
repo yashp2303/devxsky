@@ -1,4 +1,4 @@
-# DevXSky — Progress
+# VisionSky — Progress
 
 Last updated 2026-12-16.
 
@@ -8,7 +8,7 @@ Last updated 2026-12-16.
 - **Architecture:**
   - Electron shell (pill, pause button, click-through overlay, onboarding, settings);
   - Swift daemons `devx-native` (input, AX, ScreenCaptureKit, takeover/Esc watcher, app activation) and `devx-voice` (on-device speech);
-  - Claude Code headless as the model, with DevXSky tools over a loopback MCP server;
+  - Claude Code headless as the model, with VisionSky tools over a loopback MCP server;
   - one ActionExecutor choke point (validate → approve → execute → observe → audit).
 - **Speed:**
   - instant fast path for simple commands (≈150–480 ms from last word);

@@ -1,11 +1,11 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { DevxEvent, Emitter } from '@devxsky/shared';
-import { ApprovalBroker, AuditLog } from '@devxsky/safety';
-import { ComputerController, NativeBridge } from '@devxsky/computer-control';
-import { OverlayEngine } from '@devxsky/overlay-engine';
-import { ActionExecutor, Orchestrator, SYSTEM_PROMPT } from '@devxsky/agent-orchestrator';
-import { ClaudeCodeProvider, type AgentProvider } from '@devxsky/ai-providers';
+import { DevxEvent, Emitter } from '@visionsky/shared';
+import { ApprovalBroker, AuditLog } from '@visionsky/safety';
+import { ComputerController, NativeBridge } from '@visionsky/computer-control';
+import { OverlayEngine } from '@visionsky/overlay-engine';
+import { ActionExecutor, Orchestrator, SYSTEM_PROMPT } from '@visionsky/agent-orchestrator';
+import { ClaudeCodeProvider, type AgentProvider } from '@visionsky/ai-providers';
 import { ToolHost } from './index.js';
 
 export interface RuntimeOptions { nativeBin: string; provider?: AgentProvider; model?: string; effort?: 'low' | 'medium' | 'high'; auditFile?: string | null; approvalTimeoutMs?: number; askBeforeSensitive?: () => boolean }
@@ -16,7 +16,7 @@ export async function createRuntime(o: RuntimeOptions) {
   const ctl = new ComputerController(new NativeBridge(o.nativeBin));
   const approvals = new ApprovalBroker(events, o.approvalTimeoutMs);
   const overlay = new OverlayEngine(events);
-  const audit = new AuditLog(o.auditFile === undefined ? join(homedir(), '.devxsky', 'audit.jsonl') : o.auditFile);
+  const audit = new AuditLog(o.auditFile === undefined ? join(homedir(), '.visionsky', 'audit.jsonl') : o.auditFile);
   let orch!: Orchestrator;
   const executor = new ActionExecutor({ ctl, events, approvals, audit, overlay,
     getToken: () => orch.token, isYielded: () => orch.yielded, setWaitingApproval: on => orch.hooks().setWaitingApproval(on), askBeforeSensitive: o.askBeforeSensitive });
