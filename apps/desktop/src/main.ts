@@ -55,11 +55,16 @@ function createPill() {
     if (follow) { clearInterval(follow); follow = null; }
     if (phase !== 'start') { S.pill.emit('moved'); return; }
     // keep the grabbed point under the cursor (the offset comes from the press itself, not from a cursor read that lags)
-    const dx = Math.min(PILL_W, Math.max(0, Number(gx) || 0)), dy = Math.min(PILL_H, Math.max(0, Number(gy) || 0));
+    // rounded: the grab point is fractional on Retina screens (clientX = 12.5) and BrowserWindow.setPosition only
+    // accepts integers — a fraction throws "conversion failure" from the timer, which killed the drag mid-way
+    const dx = Math.round(Math.min(PILL_W, Math.max(0, Number(gx) || 0))), dy = Math.round(Math.min(PILL_H, Math.max(0, Number(gy) || 0)));
     const until = Date.now() + 30_000;                           // safety: never follow forever if "end" is lost
     follow = setInterval(() => {
       if (Date.now() > until) { clearInterval(follow!); follow = null; return; }
-      const c = screen.getCursorScreenPoint(); S.pill.setPosition(c.x - dx, c.y - dy);
+      try {
+        if (!S.pill || S.pill.isDestroyed()) throw new Error('pill closed');
+        const c = screen.getCursorScreenPoint(); S.pill.setPosition(Math.round(c.x - dx), Math.round(c.y - dy));
+      } catch (err) { clearInterval(follow!); follow = null; if (process.env.DEVX_LOG) console.log('[pill] drag stopped:', err); }
     }, 16);
   });
   let saveTimer: NodeJS.Timeout | null = null;
