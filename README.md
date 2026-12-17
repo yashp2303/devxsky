@@ -2,7 +2,7 @@
 
 **A voice-and-text AI agent that controls your Mac.** Say **"Hey Vision"** (or press **Fn + Option**), say what you want ("open Gmail", "send Alex a good-morning message in Slack", "in Calculator work out 12 × 7"), and VisionSky does it on your real screen with your real mouse and keyboard, while you watch a small floating pill and a cursor marker.
 
-**[⬇ Download VisionSky for Mac (Apple silicon)](https://github.com/yashp2303/visionsky/releases/latest/download/VisionSky-1.1.1-arm64.dmg)** — open the `.dmg`, drag VisionSky to Applications, right-click → Open the first time. Or: `brew install --cask yashp2303/tap/visionsky`. Needs [Claude Code](https://docs.claude.com/en/docs/claude-code) installed and logged in. [All releases](https://github.com/yashp2303/visionsky/releases)
+**[⬇ Download VisionSky for Mac (Apple silicon)](https://github.com/yashp2303/visionsky/releases/latest/download/VisionSky-1.1.2-arm64.dmg)** — open the `.dmg`, drag VisionSky to Applications, right-click → Open the first time. Or: `brew install --cask yashp2303/tap/visionsky`. Needs [Claude Code](https://docs.claude.com/en/docs/claude-code) installed and logged in. [All releases](https://github.com/yashp2303/visionsky/releases)
 
 The model behind it is your own **Claude Code** install, running headless. VisionSky gives it eyes (screenshots and the accessibility tree) and hands (mouse, keyboard, apps, URLs) through a local MCP tool server. Simple commands skip the model entirely and run in about 150 ms.
 
