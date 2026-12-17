@@ -26,6 +26,8 @@ if ProcessInfo.processInfo.environment["DEVX_NATIVE_CHILD"] == nil, ProcessInfo.
     posix_spawnattr_init(&attr)
     _ = unsafeBitCast(sym, to: DisclaimFn.self)(&attr, 1)
     setenv("DEVX_NATIVE_CHILD", String(getpid()), 1)
+    // after the re-spawn our parent is this shim, not the app: hand the app's pid on so the capture filter still excludes its windows
+    if ProcessInfo.processInfo.environment["DEVX_EXCLUDE_PID"] == nil { setenv("DEVX_EXCLUDE_PID", String(getppid()), 1) }
     let exe = Bundle.main.executablePath ?? CommandLine.arguments[0]
     var argv: [UnsafeMutablePointer<CChar>?] = CommandLine.arguments.map { strdup($0) } + [nil]
     var child: pid_t = 0
@@ -387,6 +389,7 @@ final class FrameStream: NSObject, SCStreamOutput, SCStreamDelegate {
         guard let content = content, let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() }) ?? content.displays.first else {
             return "no display / screen recording denied: \(cerr?.localizedDescription ?? "")" }
         let excluded = content.applications.filter { $0.processID == excludePid || $0.processID == getpid() }
+        if ProcessInfo.processInfo.environment["DEVX_DEBUG"] != nil { FileHandle.standardError.write("sck: exclude pid \(excludePid) → \(excluded.map { "\($0.processID) \($0.bundleIdentifier)" }); windows of pid: \(content.windows.filter { $0.owningApplication?.processID == excludePid }.count)\n".data(using: .utf8)!) }
         let filter = SCContentFilter(display: display, excludingApplications: excluded, exceptingWindows: [])
         let cfg = SCStreamConfiguration()
         screenW = display.width; screenH = display.height

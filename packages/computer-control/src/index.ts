@@ -21,7 +21,8 @@ export class NativeBridge implements NativeTransport {
   private nextId = 1;
   private waiting = new Map<number, { res: (v: any) => void; rej: (e: Error) => void; timer: NodeJS.Timeout }>();
   constructor(binPath: string) {
-    this.proc = spawn(binPath, [], { stdio: ['pipe', 'pipe', 'pipe'] });
+    // DEVX_EXCLUDE_PID: the app whose windows (pill, overlay, pause) the model's screen capture must leave out
+    this.proc = spawn(binPath, [], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, DEVX_EXCLUDE_PID: process.env.DEVX_EXCLUDE_PID || String(process.pid) } });
     createInterface({ input: this.proc.stdout }).on('line', line => {
       let m: any; try { m = JSON.parse(line); } catch { return; }
       if (m.event) { this.events.emit(m as NativeEvent); return; }

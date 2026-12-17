@@ -202,13 +202,13 @@ async function e2e(out: string) {
     S.rt.orch.token = new (S.rt.orch.token.constructor as any)();
     let target: { x: number; y: number } | null = null;
     const off = S.rt.events.on((e: any) => { if (e.t === 'action' && e.phase === 'start' && e.action.kind === 'click_element' && !target && e.action.args.x != null) target = S.rt.ctl.toPoints(Number(e.action.args.x), Number(e.action.args.y)); });
-    S.overlay.setContentProtection(false); S.overlay.webContents.send('devx:event', { t: 'state', state: 'EXECUTING' });
+    S.overlay.webContents.send('devx:event', { t: 'state', state: 'EXECUTING' });
     const shotPath = '/tmp/devx-cursor-live.png';
     const run = S.rt.executor.run({ kind: 'click_element', args: { label: '7', app: 'Calculator' } }, false);
     let res: any; let shotAt = 0;
     const capture = (async () => { await until(() => !!target, 3000, 5); await wait(320); shotAt = Date.now(); execSync(`/usr/sbin/screencapture -x -C ${shotPath}`); })();
     res = await run; await capture; off();
-    S.overlay.setContentProtection(true); S.overlay.webContents.send('devx:event', { t: 'state', state: 'IDLE' });
+    S.overlay.webContents.send('devx:event', { t: 'state', state: 'IDLE' });
     if (!target) return { ok: false, note: 'click target not resolved', result: res?.text, calculatorFront: ok?.frontmost };
     const img = nativeImage.createFromPath(shotPath); const sz = img.getSize(); const k = sz.width / screen.getPrimaryDisplay().bounds.width;
     const bm = img.toBitmap(); const t = target as { x: number; y: number };

@@ -46,7 +46,7 @@ function createPill() {
   S.pill = new BrowserWindow({ ...pillBounds(), frame: false, transparent: true, hasShadow: false, resizable: false, movable: true, alwaysOnTop: true,
     skipTaskbar: true, show: false, fullscreenable: false, webPreferences: secure });
   S.pill.setAlwaysOnTop(true, 'floating'); S.pill.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  S.pill.setContentProtection(true);            // never captured into the model's view
+  // visible in the user's own screen recordings / screenshots; the model's capture leaves it out by pid (SCK filter, DEVX_EXCLUDE_PID)
   S.pill.loadFile(page('pill'));
   // drag from anywhere: main follows the real cursor at 60 fps between the renderer's start/end
   let follow: NodeJS.Timeout | null = null;
@@ -76,7 +76,7 @@ function createPill() {
 function createPause() {
   S.pause = new BrowserWindow({ width: PAUSE, height: PAUSE, frame: false, transparent: true, hasShadow: false, resizable: false, focusable: false,
     alwaysOnTop: true, skipTaskbar: true, show: false, webPreferences: secure });
-  S.pause.setAlwaysOnTop(true, 'screen-saver'); S.pause.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); S.pause.setContentProtection(true);
+  S.pause.setAlwaysOnTop(true, 'screen-saver'); S.pause.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   S.pause.loadFile(page('pause'));
 }
 function createOverlay() {
@@ -85,7 +85,7 @@ function createOverlay() {
     resizable: false, show: false, enableLargerThanScreen: true, webPreferences: secure });
   S.overlay.setAlwaysOnTop(true, 'screen-saver'); S.overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   S.overlay.setIgnoreMouseEvents(true);         // fully click-through
-  S.overlay.setContentProtection(true);         // excluded from capture (also excluded by the SCK filter)
+  // overlay: shown in the user's recordings, excluded from the model's frames by the SCK filter
   S.overlay.loadFile(page('overlay')); S.overlay.once('ready-to-show', () => S.overlay.showInactive());
 }
 function openOnboarding() {
