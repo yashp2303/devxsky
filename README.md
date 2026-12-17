@@ -53,17 +53,58 @@ The model behind it is your own **Claude Code** install, running headless. Visio
 
 ## Install and run
 
-**With Homebrew (one command):**
+Before you start, on every Mac that will run VisionSky:
 
-```bash
-brew install --cask yashp2303/tap/visionsky
-```
+1. Use an **Apple silicon Mac** (M1 or newer) with **macOS 13 Ventura or later**.
+2. Install **Claude Code** and log in once:
+   ```bash
+   npm install -g @anthropic-ai/claude-code
+   claude            # log in, then type /exit
+   claude --version  # must print a version
+   ```
 
-Update later with `brew upgrade --cask visionsky`, remove with `brew uninstall --cask visionsky`.
+### Option A — Homebrew (easiest)
 
-**Or** download the `.dmg` from [Releases](https://github.com/yashp2303/visionsky/releases/latest), drag **VisionSky** into Applications, right-click → **Open** once. If macOS says it is damaged: `xattr -dr com.apple.quarantine /Applications/VisionSky.app`.
+1. Install Homebrew if you don't have it ([brew.sh](https://brew.sh)):
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+2. Install VisionSky:
+   ```bash
+   brew install --cask yashp2303/tap/visionsky
+   ```
+3. Open **VisionSky** from Applications (or Spotlight: ⌘ Space → "VisionSky").
+4. Follow [First run: permissions](#first-run-permissions) once.
 
-**From source:**
+No Terminal command is needed to start it after that. It is a normal Mac app.
+
+### Option B — Download the .dmg
+
+1. Click **[Download VisionSky](https://github.com/yashp2303/visionsky/releases/latest)** and download `VisionSky-<version>-arm64.dmg`.
+2. Open the `.dmg` and drag **VisionSky** onto the **Applications** folder.
+3. In Applications, **right-click VisionSky → Open → Open**. You only need to do this the first time, because the app is not notarized by Apple.
+   If macOS says the app *"is damaged"*, run this once, then open it again:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/VisionSky.app
+   ```
+4. Follow [First run: permissions](#first-run-permissions) once.
+
+### Start, stop, update, remove
+
+| What | How |
+|---|---|
+| Start a command | Say **"Hey Vision"** or press **Fn + Option**, then speak, or type into the pill |
+| Close it | Say **"Bye Vision"**, or press **Fn + Option** again |
+| Start automatically at login | *System Settings → General → Login Items → +* → choose VisionSky |
+| Update (Homebrew) | `brew upgrade --cask visionsky` |
+| Update (.dmg) | Quit VisionSky, download the new `.dmg`, drag it to Applications, then choose **Replace** |
+| Check your version | `defaults read /Applications/VisionSky.app/Contents/Info.plist CFBundleShortVersionString` |
+| Uninstall (Homebrew) | `brew uninstall --cask visionsky`; add `--zap` to also delete its settings |
+| Uninstall (.dmg) | Drag `/Applications/VisionSky.app` to the Bin; optionally delete `~/Library/Application Support/@visionsky` |
+
+**Coming from DevXSky?** Run `brew uninstall --cask devxsky`, then `brew install --cask yashp2303/tap/visionsky`. Your settings and macOS permissions carry over. The wake word changes from "Hey Yash" to "Hey Vision", and you can change it in Settings → Wake name.
+
+### Option C — From source (developers)
 
 ```bash
 git clone https://github.com/yashp2303/visionsky.git
@@ -89,11 +130,58 @@ Running in the background is required for **Fn + Option** to work, because the h
 
 ## Sharing it with others
 
-VisionSky is a desktop app, not a website: there is no server to host. Each person runs it on their own Mac, and it uses **their own** Claude Code login, so you never pay for anyone else's usage.
+VisionSky is a desktop app, not a website, so there is no server to host and nothing runs in the cloud. Each person runs it on their own Mac with **their own** Claude Code login, so you never pay for anyone else's usage. Send them this page; [Install and run](#install-and-run) has everything they need.
 
-- **Free download page:** attach the zipped `.app` to a [GitHub Release](https://docs.github.com/repositories/releasing-projects-on-github). People download, unzip and open it.
-- **Without an Apple Developer ID ($99/year)** macOS warns that the app is from an unidentified developer. Users right-click → **Open** once, or run `xattr -dr com.apple.quarantine VisionSky.app`. With a Developer ID you can sign and notarize so it opens with no warning.
-- **Each user still needs:** macOS 13+, Claude Code installed and logged in, and the one-time Allow all permissions.
+Hosting is free: the `.dmg` lives on [GitHub Releases](https://github.com/yashp2303/visionsky/releases), and the Homebrew cask lives in the tap repo [`yashp2303/homebrew-tap`](https://github.com/yashp2303/homebrew-tap) (`Casks/visionsky.rb`).
+
+Without an Apple Developer ID ($99/year), the app cannot be notarized. That is why people need the one-time right-click → Open (the Homebrew cask clears this flag for them). It is also why the command is `brew install --cask yashp2303/tap/visionsky` rather than plain `brew install visionsky`, which only works for apps accepted into Homebrew's official catalogue.
+
+### Publishing a new version (maintainers)
+
+You need the [GitHub CLI](https://cli.github.com) (`gh auth login`) and Homebrew. Example for version `1.1.2`:
+
+1. **Change the code and test it:**
+   ```bash
+   npm run typecheck
+   npx vitest run tests/unit
+   ```
+2. **Bump the version** in `apps/desktop/package.json` (`"version": "1.1.2"`) and in the download link at the top of this README.
+3. **Build the app:**
+   ```bash
+   bash scripts/package-mac.sh          # → release/VisionSky-darwin-arm64/VisionSky.app
+   ```
+4. **Build the .dmg** (app plus an Applications shortcut), then sign it and print its checksum:
+   ```bash
+   rm -rf release/stage && mkdir release/stage
+   cp -R release/VisionSky-darwin-arm64/VisionSky.app release/stage/
+   ln -s /Applications release/stage/Applications
+   hdiutil create -volname VisionSky -srcfolder release/stage -ov -format UDZO release/VisionSky-1.1.2-arm64.dmg
+   codesign -s "DevXDie Local Signing" release/VisionSky-1.1.2-arm64.dmg   # skip if you have no local identity
+   shasum -a 256 release/VisionSky-1.1.2-arm64.dmg                        # copy this value
+   ```
+5. **Commit and push:**
+   ```bash
+   git commit -am "VisionSky 1.1.2" && git push origin main
+   ```
+6. **Publish the GitHub Release** with the `.dmg` attached:
+   ```bash
+   gh release create v1.1.2 release/VisionSky-1.1.2-arm64.dmg --title "VisionSky 1.1.2" --notes "What changed…"
+   ```
+7. **Update the Homebrew cask** in the tap repo. Change `version` and `sha256` (the value from step 4):
+   ```bash
+   git clone https://github.com/yashp2303/homebrew-tap.git && cd homebrew-tap
+   # edit Casks/visionsky.rb:  version "1.1.2"   sha256 "<checksum>"
+   brew style Casks/visionsky.rb
+   git commit -am "visionsky 1.1.2" && git push
+   ```
+8. **Check it works for users:**
+   ```bash
+   brew update && brew info --cask yashp2303/tap/visionsky      # shows 1.1.2
+   brew upgrade --cask visionsky                                 # or: brew install --cask yashp2303/tap/visionsky
+   curl -sL https://github.com/yashp2303/visionsky/releases/latest/download/VisionSky-1.1.2-arm64.dmg | shasum -a 256   # same checksum
+   ```
+
+Never rename the hidden helper IDs `ai.devxdie.native` / `ai.devxdie.voice` or the signing identity "DevXDie Local Signing". macOS ties the granted permissions to them, so renaming them makes every user grant permissions again.
 
 ## First run: permissions
 
